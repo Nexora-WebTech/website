@@ -5,7 +5,10 @@ import { z } from "zod";
 const serverEnvironmentSchema = z.object({
   DATABASE_URL: z
     .string()
-    .regex(/^mysql:\/\//, "DATABASE_URL must be a MySQL connection URL"),
+    .regex(
+      /^postgres(ql)?:\/\//,
+      "DATABASE_URL must be a PostgreSQL connection URL",
+    ),
 });
 
 let cachedEnvironment:

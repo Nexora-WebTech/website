@@ -1,12 +1,12 @@
 {
   "version": "7",
-  "dialect": "mysql",
+  "dialect": "postgresql",
   "entries": [
     {
       "idx": 0,
-      "version": "5",
-      "when": 1796890304481,
-      "tag": "0000_smart_wolf_cub",
+      "version": "7",
+      "when": 1797092723622,
+      "tag": "0000_secret_gressill",
       "breakpoints": true
     }
   ]
