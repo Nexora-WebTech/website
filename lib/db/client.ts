@@ -1,17 +1,17 @@
 import "server-only";
 
-import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
-import { createPool, type Pool } from "mysql2/promise";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 
 import { getServerEnvironment } from "@/lib/env";
 
 import * as schema from "./schema";
 
-type Database = MySql2Database<typeof schema>;
+type Database = NodePgDatabase<typeof schema>;
 
 const globalForDatabase = globalThis as typeof globalThis & {
   noxeraDatabase?: Database;
-  noxeraMysqlPool?: Pool;
+  noxeraPgPool?: Pool;
 };
 
 export function getDatabase(): Database {
@@ -20,15 +20,15 @@ export function getDatabase(): Database {
   }
 
   const { DATABASE_URL } = getServerEnvironment();
-  const pool = createPool({
-    uri: DATABASE_URL,
-    connectionLimit: 10,
-    enableKeepAlive: true,
+  const pool = new Pool({
+    connectionString: DATABASE_URL,
+    max: 10,
+    keepAlive: true,
   });
-  const database = drizzle(pool, { mode: "default", schema });
+  const database = drizzle(pool, { schema });
 
   if (process.env.NODE_ENV !== "production") {
-    globalForDatabase.noxeraMysqlPool = pool;
+    globalForDatabase.noxeraPgPool = pool;
     globalForDatabase.noxeraDatabase = database;
   }
 

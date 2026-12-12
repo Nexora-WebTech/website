@@ -1,27 +1,44 @@
 import {
   boolean,
   char,
-  decimal,
   index,
-  mysqlEnum,
-  mysqlTable,
+  numeric,
+  pgEnum,
+  pgTable,
   text,
   timestamp,
   uniqueIndex,
   varchar,
-} from "drizzle-orm/mysql-core";
+} from "drizzle-orm/pg-core";
 
-export const enquiries = mysqlTable(
+export const enquiryStatus = pgEnum("enquiry_status", [
+  "new",
+  "contacted",
+  "qualified",
+  "won",
+  "lost",
+]);
+
+export const projectStatus = pgEnum("project_status", [
+  "planned",
+  "active",
+  "paused",
+  "completed",
+  "cancelled",
+]);
+
+export const paymentStatus = pgEnum("payment_status", [
+  "pending",
+  "paid",
+  "failed",
+  "refunded",
+]);
+
+export const enquiries = pgTable(
   "enquiries",
   {
     id: varchar("id", { length: 36 }).primaryKey(),
-    status: mysqlEnum("status", [
-      "new",
-      "contacted",
-      "qualified",
-      "won",
-      "lost",
-    ])
+    status: enquiryStatus("status")
       .default("new")
       .notNull(),
     name: varchar("name", { length: 160 }).notNull(),
@@ -33,8 +50,8 @@ export const enquiries = mysqlTable(
     message: text("message").notNull(),
     marketingConsent: boolean("marketing_consent").default(false).notNull(),
     assignedToId: varchar("assigned_to_id", { length: 36 }),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     index("enquiries_status_idx").on(table.status),
@@ -43,7 +60,7 @@ export const enquiries = mysqlTable(
   ],
 );
 
-export const enquiryNotes = mysqlTable(
+export const enquiryNotes = pgTable(
   "enquiry_notes",
   {
     id: varchar("id", { length: 36 }).primaryKey(),
@@ -52,12 +69,12 @@ export const enquiryNotes = mysqlTable(
       .references(() => enquiries.id, { onDelete: "cascade" }),
     authorId: varchar("author_id", { length: 36 }).notNull(),
     body: text("body").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("enquiry_notes_enquiry_idx").on(table.enquiryId)],
 );
 
-export const projects = mysqlTable(
+export const projects = pgTable(
   "projects",
   {
     id: varchar("id", { length: 36 }).primaryKey(),
@@ -66,19 +83,13 @@ export const projects = mysqlTable(
       { onDelete: "set null" },
     ),
     name: varchar("name", { length: 200 }).notNull(),
-    status: mysqlEnum("status", [
-      "planned",
-      "active",
-      "paused",
-      "completed",
-      "cancelled",
-    ])
+    status: projectStatus("status")
       .default("planned")
       .notNull(),
-    quotedAmount: decimal("quoted_amount", { precision: 12, scale: 2 }),
+    quotedAmount: numeric("quoted_amount", { precision: 12, scale: 2 }),
     currency: char("currency", { length: 3 }).notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     index("projects_status_idx").on(table.status),
@@ -86,7 +97,7 @@ export const projects = mysqlTable(
   ],
 );
 
-export const payments = mysqlTable(
+export const payments = pgTable(
   "payments",
   {
     id: varchar("id", { length: 36 }).primaryKey(),
@@ -95,18 +106,13 @@ export const payments = mysqlTable(
       .references(() => projects.id, { onDelete: "restrict" }),
     provider: varchar("provider", { length: 40 }).notNull(),
     providerReference: varchar("provider_reference", { length: 190 }),
-    status: mysqlEnum("status", [
-      "pending",
-      "paid",
-      "failed",
-      "refunded",
-    ])
+    status: paymentStatus("status")
       .default("pending")
       .notNull(),
-    amount: decimal("amount", { precision: 12, scale: 2 }).notNull(),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
     currency: char("currency", { length: 3 }).notNull(),
-    paidAt: timestamp("paid_at"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     index("payments_project_idx").on(table.projectId),
@@ -118,7 +124,7 @@ export const payments = mysqlTable(
   ],
 );
 
-export const auditEvents = mysqlTable(
+export const auditEvents = pgTable(
   "audit_events",
   {
     id: varchar("id", { length: 36 }).primaryKey(),
@@ -127,7 +133,7 @@ export const auditEvents = mysqlTable(
     subjectType: varchar("subject_type", { length: 80 }).notNull(),
     subjectId: varchar("subject_id", { length: 36 }).notNull(),
     details: text("details"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     index("audit_events_subject_idx").on(

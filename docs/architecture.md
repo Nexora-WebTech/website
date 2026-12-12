@@ -7,7 +7,7 @@ understand in one sitting.
 ## The system in one sentence
 
 One Next.js application serves the public website and the private dashboard;
-server-only modules validate requests and read or write a managed MySQL
+server-only modules validate requests and read or write a managed PostgreSQL
 database.
 
 ```text
@@ -20,7 +20,7 @@ Browser
                          server-only data access
                                   |
                                   v
-                                MySQL
+                                PostgreSQL
 ```
 
 There is no separate Express or NestJS service. Add one only if a future
@@ -34,7 +34,7 @@ workload genuinely needs an independent release cycle or runtime.
 | `app/(admin)/admin` | Private business dashboard |
 | `app/api` | External callbacks and webhooks only |
 | `lib/auth` | Authentication and authorization checks |
-| `lib/db` | MySQL connection and versioned schema |
+| `lib/db` | PostgreSQL connection and versioned schema |
 | `lib/data-access` | Future business queries and mutations |
 | `drizzle` | Generated SQL migrations committed to Git |
 
@@ -48,7 +48,7 @@ import database, secrets, or authorization modules.
    configured and `requireAdmin()` can verify a real session and staff role.
 2. Every Server Action and Route Handler performs its own authorization check.
    A protected page layout is not sufficient authorization for a mutation.
-3. All untrusted input is validated with Zod before it reaches MySQL.
+3. All untrusted input is validated with Zod before it reaches PostgreSQL.
 4. Database access stays under `lib/db` and `lib/data-access`, both server-only.
 5. Revenue is calculated from confirmed payment rows, never from an editable
    dashboard total.
@@ -81,7 +81,7 @@ Visitor submits form
 
 ## What is deliberately not configured yet
 
-- A production MySQL provider and credentials
+- A production PostgreSQL provider and credentials
 - Better Auth routes and staff invitations
 - Email, Chatwoot, and payment-provider integrations
 - The enquiry form and admin dashboard UI
