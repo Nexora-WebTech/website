@@ -1,4 +1,4 @@
-# Noxera architecture
+# Nexora architecture
 
 This document describes where code belongs and how information moves through
 the application. It is intentionally small enough for a new contributor to

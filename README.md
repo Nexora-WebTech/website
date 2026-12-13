@@ -1,6 +1,6 @@
-# Noxera Webtech
+# Nexora Webtech
 
-Next.js application for Noxera's public website and private business dashboard.
+Next.js application for Nexora's public website and private business dashboard.
 
 ## Local setup
 

@@ -10,13 +10,13 @@ import * as schema from "./schema";
 type Database = NodePgDatabase<typeof schema>;
 
 const globalForDatabase = globalThis as typeof globalThis & {
-  noxeraDatabase?: Database;
-  noxeraPgPool?: Pool;
+  nexoraDatabase?: Database;
+  nexoraPgPool?: Pool;
 };
 
 export function getDatabase(): Database {
-  if (globalForDatabase.noxeraDatabase) {
-    return globalForDatabase.noxeraDatabase;
+  if (globalForDatabase.nexoraDatabase) {
+    return globalForDatabase.nexoraDatabase;
   }
 
   const { DATABASE_URL } = getServerEnvironment();
@@ -28,8 +28,8 @@ export function getDatabase(): Database {
   const database = drizzle(pool, { schema });
 
   if (process.env.NODE_ENV !== "production") {
-    globalForDatabase.noxeraPgPool = pool;
-    globalForDatabase.noxeraDatabase = database;
+    globalForDatabase.nexoraPgPool = pool;
+    globalForDatabase.nexoraDatabase = database;
   }
 
   return database;
