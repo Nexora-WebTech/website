@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Noxera Webtech",
+  title: "Nexora Webtech",
   description: "Creative web experiences and digital products.",
 };
 
