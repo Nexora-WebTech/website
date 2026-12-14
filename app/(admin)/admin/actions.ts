@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getDatabase } from "@/lib/db/client";
-import { auditEvents, clients, expenses, payments, projectUpdates, projects } from "@/lib/db/schema";
+import { auditEvents, clients, enquiries, expenses, payments, projectUpdates, projects } from "@/lib/db/schema";
 
 // Every action re-checks access: a protected page doesn't protect the
 // actions it renders (see docs/architecture.md, Security rules).
@@ -178,5 +178,16 @@ export async function deleteExpense(form: FormData) {
   await getDatabase().delete(expenses).where(eq(expenses.id, expenseId));
   await audit("expense.deleted", "expense", expenseId);
   revalidatePath("/admin/expenses");
+  revalidatePath("/admin");
+}
+
+export async function setEnquiryStatus(form: FormData) {
+  await requireAdmin();
+  const input = z
+    .object({ enquiryId: id, status: z.enum(["new", "contacted", "qualified", "won", "lost"]) })
+    .parse(fields(form));
+  await getDatabase().update(enquiries).set({ status: input.status }).where(eq(enquiries.id, input.enquiryId));
+  await audit("enquiry.status", "enquiry", input.enquiryId, input.status);
+  revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
 }

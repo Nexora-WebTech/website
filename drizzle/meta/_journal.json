@@ -15,6 +15,13 @@
       "when": 1797263674989,
       "tag": "0001_lethal_the_initiative",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797266565058,
+      "tag": "0002_fast_puma",
+      "breakpoints": true
     }
   ]
 }

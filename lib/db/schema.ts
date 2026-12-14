@@ -63,6 +63,10 @@ export const enquiries = pgTable(
     budget: varchar("budget", { length: 80 }),
     message: text("message").notNull(),
     marketingConsent: boolean("marketing_consent").default(false).notNull(),
+    // Where the enquiry came from (e.g. "chatwoot") and its id there, so a
+    // conversation is recorded once however many webhooks arrive for it.
+    source: varchar("source", { length: 40 }),
+    externalRef: varchar("external_ref", { length: 120 }),
     assignedToId: varchar("assigned_to_id", { length: 36 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -74,6 +78,7 @@ export const enquiries = pgTable(
     index("enquiries_status_idx").on(table.status),
     index("enquiries_created_at_idx").on(table.createdAt),
     index("enquiries_assigned_to_idx").on(table.assignedToId),
+    uniqueIndex("enquiries_source_ref_uidx").on(table.source, table.externalRef),
   ],
 );
 

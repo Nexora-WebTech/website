@@ -9,10 +9,19 @@ import { NextResponse, type NextRequest } from "next/server";
 // encoded path like /x/..%2Fadmin reaches the app through the public route
 // and must not be read as /admin here.
 const ADMIN_RAW_PATH = /^\/admin(?:\/[A-Za-z0-9_-]+)*\/?$/;
+// Inbound webhooks: exact raw paths, JSON only, never a Server Action. Route
+// handlers don't run Server Actions, and each checks its own secret.
+const WEBHOOK_RAW_PATH = /^\/api\/webhooks\/chatwoot\/[A-Za-z0-9_-]{32,128}$/;
 
 export function proxy(request: NextRequest) {
   const isAction = request.method !== "GET" && request.method !== "HEAD";
-  if ((isAction || request.headers.has("next-action")) && !ADMIN_RAW_PATH.test(rawPath(request.url))) {
+  const path = rawPath(request.url);
+  const isWebhook =
+    request.method === "POST" &&
+    WEBHOOK_RAW_PATH.test(path) &&
+    !request.headers.has("next-action") &&
+    (request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json");
+  if ((isAction || request.headers.has("next-action")) && !ADMIN_RAW_PATH.test(path) && !isWebhook) {
     return new NextResponse("Forbidden", { status: 403 });
   }
   return NextResponse.next();

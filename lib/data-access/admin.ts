@@ -173,3 +173,21 @@ export async function getTrackingView(token: string) {
   void _id;
   return { ...publicRow, updates };
 }
+
+export async function listEnquiries() {
+  const db = getDatabase();
+  return db
+    .select({
+      id: enquiries.id,
+      status: enquiries.status,
+      name: enquiries.name,
+      email: enquiries.email,
+      phone: enquiries.phone,
+      message: enquiries.message,
+      source: enquiries.source,
+      createdAt: enquiries.createdAt,
+    })
+    .from(enquiries)
+    .orderBy(desc(enquiries.createdAt))
+    .limit(200);
+}
