@@ -31,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${crimsonPro.variable} ${commissioner.variable} ${splineSansMono.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col bg-surface text-on-surface font-body selection:bg-soft-lavender selection:text-on-soft-lavender">

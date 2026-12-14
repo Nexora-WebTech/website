@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 interface ProcessStage {
   key: string;
@@ -86,14 +86,22 @@ export function ProcessTimeline() {
   const [activeIndex, setActiveIndex] = useState(0);
   const current = STAGES[activeIndex];
 
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const selectTab = (idx: number) => {
+    setActiveIndex(idx);
+    tabRefs.current[idx]?.focus();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setActiveIndex((idx + 1) % STAGES.length);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      setActiveIndex((idx - 1 + STAGES.length) % STAGES.length);
-    }
+    let next: number | null = null;
+    if (e.key === "ArrowRight") next = (idx + 1) % STAGES.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + STAGES.length) % STAGES.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = STAGES.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    selectTab(next);
   };
 
   return (
@@ -108,9 +116,14 @@ export function ProcessTimeline() {
           return (
             <button
               key={stage.key}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              id={`process-tab-${stage.key}`}
               type="button"
               role="tab"
               aria-selected={isSelected}
+              tabIndex={isSelected ? 0 : -1}
               aria-controls="process-panel"
               onClick={() => setActiveIndex(idx)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
@@ -138,6 +151,8 @@ export function ProcessTimeline() {
       <div
         id="process-panel"
         role="tabpanel"
+        aria-labelledby={`process-tab-${current.key}`}
+        tabIndex={0}
         className="bg-surface-container-low border border-outline-variant rounded-[20px] p-8 shadow-[0_4px_16px_rgba(41,43,50,0.05)] grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
       >
         <div className="md:col-span-5 flex flex-col gap-1">
