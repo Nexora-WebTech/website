@@ -1,22 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-// Only /admin is behind the Orchard login. Server Actions run on whatever path
-// they're POSTed to, either as a fetch with a Next-Action header or as a plain
-// no-JS form POST (multipart body with an $ACTION_ID_ field, no header). The
-// public site has no forms that POST, so refuse every POST outside /admin:
-// no admin action can be replayed against a public URL, and scanners probing
-// for Server Actions get a 403 instead of filling the logs with errors.
+// Only /admin is behind the Orchard login, and the edge decides that from the
+// raw URL. Server Actions run on whatever path they're POSTed to (fetch with a
+// Next-Action header, or a plain no-JS form POST), and Next.js forwards an
+// action it doesn't recognise to the page that owns it, internally, without
+// passing the edge again. So every POST and every Next-Action request must be
+// on a literal /admin path, judged on the raw path before any decoding: an
+// encoded path like /x/..%2Fadmin reaches the app through the public route
+// and must not be read as /admin here.
+const ADMIN_RAW_PATH = /^\/admin(?:\/[A-Za-z0-9_-]+)*\/?$/;
+
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const isAction = request.method === "POST" || request.headers.has("next-action");
-  if (isAction && !isAdminPath(pathname) && !pathname.startsWith("/api/")) {
+  const isAction = request.method !== "GET" && request.method !== "HEAD";
+  if ((isAction || request.headers.has("next-action")) && !ADMIN_RAW_PATH.test(rawPath(request.url))) {
     return new NextResponse("Forbidden", { status: 403 });
   }
   return NextResponse.next();
 }
 
-function isAdminPath(pathname: string) {
-  return pathname === "/admin" || pathname.startsWith("/admin/");
+function rawPath(url: string) {
+  // Everything between the host and the query/fragment, exactly as sent.
+  const afterScheme = url.slice(url.indexOf("//") + 2);
+  const path = afterScheme.slice(afterScheme.indexOf("/"));
+  return path.split(/[?#]/, 1)[0];
 }
 
 export const config = {
