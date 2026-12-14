@@ -5,8 +5,11 @@
 
 FROM node:24-slim AS base
 ENV PNPM_HOME=/pnpm NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable
 WORKDIR /app
+# Fetch pnpm (the version in package.json's packageManager) once, in a layer
+# that's only rebuilt when package.json changes, not on every build.
+COPY package.json ./
+RUN corepack enable && corepack install
 
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

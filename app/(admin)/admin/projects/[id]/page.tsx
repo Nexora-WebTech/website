@@ -123,7 +123,7 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
             <input type="hidden" name="projectId" value={project.id} />
             <label className={labelClass}>Amount<input name="amount" required inputMode="decimal" className={inputClass} /></label>
             <label className={labelClass}>Currency<input name="currency" defaultValue={project.currency} maxLength={3} className={inputClass} /></label>
-            <label className={labelClass}>Method<input name="provider" defaultValue="UPI" maxLength={40} className={inputClass} /></label>
+            <label className={labelClass}>Method<input name="provider" defaultValue="Bank transfer" maxLength={40} className={inputClass} /></label>
             <label className={labelClass}>Date paid<input name="paidAt" type="date" className={inputClass} /></label>
             <label className={`${labelClass} sm:col-span-2`}>Reference<input name="reference" maxLength={190} className={inputClass} placeholder="Transaction id (optional)" /></label>
             <div className="sm:col-span-2"><button className={ghostButtonClass}>Record payment</button></div>

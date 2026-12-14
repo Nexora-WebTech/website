@@ -18,7 +18,7 @@ const optional = (max: number) =>
 const id = z.string().uuid();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal("")).transform((v) => (v === "" ? null : v)).optional();
 const money = z.string().trim().regex(/^\d{1,10}(\.\d{1,2})?$/, "Use a number like 15000 or 15000.50");
-const currency = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/).default("INR");
+const currency = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/).default("USD");
 const stage = z.enum(["discovery", "design", "development", "review", "launch", "support"]);
 const status = z.enum(["planned", "active", "paused", "completed", "cancelled"]);
 

@@ -5,7 +5,7 @@ import { and, asc, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { getDatabase } from "@/lib/db/client";
 import { clients, enquiries, expenses, payments, projectUpdates, projects } from "@/lib/db/schema";
 
-export const DEFAULT_CURRENCY = "INR";
+export const DEFAULT_CURRENCY = "USD";
 
 /** First day of the month containing `ref`, and of the next month, as YYYY-MM-DD. */
 export function monthBounds(month?: string) {

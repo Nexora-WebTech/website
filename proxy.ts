@@ -25,6 +25,6 @@ function rawPath(url: string) {
   return path.split(/[?#]/, 1)[0];
 }
 
-export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
-};
+// No matcher: the proxy runs on every request. An exclusion list is a way
+// around the check (an unanchored "favicon.ico" also skipped "/faviconXico"),
+// and static files are GETs, which pass straight through anyway.

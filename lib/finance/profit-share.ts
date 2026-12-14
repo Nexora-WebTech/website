@@ -33,10 +33,10 @@ export type StageId = (typeof STAGES)[number]["id"];
 export const stageLabel = (id: string | null | undefined) =>
   STAGES.find((s) => s.id === id)?.label ?? "—";
 
-export function formatMoney(amount: number | string | null | undefined, currency = "INR") {
+export function formatMoney(amount: number | string | null | undefined, currency = "USD") {
   const value = Number(amount ?? 0);
   try {
-    return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
+    return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
   } catch {
     return `${currency} ${value.toFixed(2)}`;
   }

@@ -34,7 +34,7 @@ async function Expenses({ searchParams }: { searchParams: PageProps<"/admin/expe
           <label className={`${labelClass} sm:col-span-2`}>Description<input name="description" required maxLength={200} className={inputClass} placeholder="Figma subscription" /></label>
           <label className={labelClass}>Category<input name="category" maxLength={60} className={inputClass} placeholder="Tools" /></label>
           <label className={labelClass}>Amount<input name="amount" required inputMode="decimal" className={inputClass} /></label>
-          <label className={labelClass}>Currency<input name="currency" defaultValue="INR" maxLength={3} className={inputClass} /></label>
+          <label className={labelClass}>Currency<input name="currency" defaultValue="USD" maxLength={3} className={inputClass} /></label>
           <label className={labelClass}>Date<input name="incurredOn" type="date" className={inputClass} /></label>
           <label className={`${labelClass} sm:col-span-2`}>Project (optional)
             <select name="projectId" defaultValue="" className={inputClass}>
