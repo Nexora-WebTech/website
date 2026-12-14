@@ -8,6 +8,13 @@
       "when": 1797092723622,
       "tag": "0000_secret_gressill",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797263674989,
+      "tag": "0001_lethal_the_initiative",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,30 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+// Only /admin is behind the Orchard login, and the edge decides that from the
+// raw URL. Server Actions run on whatever path they're POSTed to (fetch with a
+// Next-Action header, or a plain no-JS form POST), and Next.js forwards an
+// action it doesn't recognise to the page that owns it, internally, without
+// passing the edge again. So every POST and every Next-Action request must be
+// on a literal /admin path, judged on the raw path before any decoding: an
+// encoded path like /x/..%2Fadmin reaches the app through the public route
+// and must not be read as /admin here.
+const ADMIN_RAW_PATH = /^\/admin(?:\/[A-Za-z0-9_-]+)*\/?$/;
+
+export function proxy(request: NextRequest) {
+  const isAction = request.method !== "GET" && request.method !== "HEAD";
+  if ((isAction || request.headers.has("next-action")) && !ADMIN_RAW_PATH.test(rawPath(request.url))) {
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+  return NextResponse.next();
+}
+
+function rawPath(url: string) {
+  // Everything between the host and the query/fragment, exactly as sent.
+  const afterScheme = url.slice(url.indexOf("//") + 2);
+  const path = afterScheme.slice(afterScheme.indexOf("/"));
+  return path.split(/[?#]/, 1)[0];
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};
