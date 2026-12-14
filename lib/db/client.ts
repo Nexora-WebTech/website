@@ -9,6 +9,9 @@ import * as schema from "./schema";
 
 type Database = NodePgDatabase<typeof schema>;
 
+// Kept on globalThis so dev hot reloads reuse one pool instead of leaking a new
+// one on every edit. In production the module is loaded once, but caching here
+// too means every call shares the same pool rather than opening a new one.
 const globalForDatabase = globalThis as typeof globalThis & {
   nexoraDatabase?: Database;
   nexoraPgPool?: Pool;
@@ -25,12 +28,18 @@ export function getDatabase(): Database {
     max: 10,
     keepAlive: true,
   });
+
+  // An idle client can lose its connection (database restart, network blip).
+  // pg reports that as an "error" event on the pool; without a listener Node
+  // treats it as unhandled and the whole server process exits.
+  pool.on("error", (error) => {
+    console.error("PostgreSQL pool error on an idle client:", error);
+  });
+
   const database = drizzle(pool, { schema });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForDatabase.nexoraPgPool = pool;
-    globalForDatabase.nexoraDatabase = database;
-  }
+  globalForDatabase.nexoraPgPool = pool;
+  globalForDatabase.nexoraDatabase = database;
 
   return database;
 }
