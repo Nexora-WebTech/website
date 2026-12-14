@@ -1,38 +1,166 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f7f3ea;
-  --lavender: #dcd5f4;
-  --powder-blue: #c9ddf0;
-  --peach: #f4d3c2;
-  --sage: #cedbcb;
-  --ink: #292b32;
-  --background: var(--paper);
-  --foreground: var(--ink);
+  /* Core Nexora Editorial Studio Palette */
+  --paper-cream: #F7F3EA;
+  --soft-lavender: #DCD5F4;
+  --on-soft-lavender: #1C192F;
+  --powder-blue: #C9DDF0;
+  --on-powder-blue: #091D2B;
+  --soft-peach: #F4D3C2;
+  --on-soft-peach: #292B32;
+  --sage-green: #CEDBCB;
+  --on-sage-green: #292B32;
+  --ink: #292B32;
+
+  /* Semantic Surface & Role Tokens */
+  --primary: #292B32;
+  --on-primary: #F7F3EA;
+  --secondary: #DCD5F4;
+  --on-secondary: #1C192F;
+  --tertiary: #C9DDF0;
+  --on-tertiary: #091D2B;
+  --surface: #F7F3EA;
+  --on-surface: #292B32;
+  --surface-container-low: #FEFCF8;
+  --surface-container: #F4F0E7;
+  --surface-container-high: #E6E2D9;
+  --on-surface-variant: #5E5E63;
+  --outline: #77777C;
+  --outline-variant: #C9C6BE;
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+
+  /* Legacy aliases */
+  --paper: var(--paper-cream);
+  --lavender: var(--soft-lavender);
+  --peach: var(--soft-peach);
+  --sage: var(--sage-green);
+  --background: var(--surface);
+  --foreground: var(--on-surface);
 }
 
 @theme inline {
+  /* Colors */
+  --color-paper-cream: var(--paper-cream);
+  --color-soft-lavender: var(--soft-lavender);
+  --color-on-soft-lavender: var(--on-soft-lavender);
+  --color-powder-blue: var(--powder-blue);
+  --color-on-powder-blue: var(--on-powder-blue);
+  --color-soft-peach: var(--soft-peach);
+  --color-on-soft-peach: var(--on-soft-peach);
+  --color-sage-green: var(--sage-green);
+  --color-on-sage-green: var(--on-sage-green);
+  --color-ink: var(--ink);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-paper: var(--paper);
   --color-lavender: var(--lavender);
-  --color-powder-blue: var(--powder-blue);
   --color-peach: var(--peach);
   --color-sage: var(--sage);
-  --color-ink: var(--ink);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* Typography Families */
+  --font-display: var(--font-crimson-pro), Georgia, serif;
+  --font-headline: var(--font-crimson-pro), Georgia, serif;
+  --font-title: var(--font-commissioner), system-ui, sans-serif;
+  --font-body: var(--font-commissioner), system-ui, sans-serif;
+  --font-sans: var(--font-commissioner), system-ui, sans-serif;
+  --font-label: var(--font-spline-sans-mono), ui-monospace, monospace;
+  --font-mono: var(--font-spline-sans-mono), ui-monospace, monospace;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-commissioner), system-ui, sans-serif;
+}
+
+/* Subtle paper grain overlay */
+.paper-grain {
+  background-image: radial-gradient(rgba(41, 43, 50, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
 .paper-card {
-  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  border-radius: 2rem;
-  background: color-mix(in srgb, white 45%, var(--paper));
-  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--ink) 10%, transparent);
+  border: 1px solid var(--outline-variant);
+  border-radius: 20px;
+  background: var(--surface-container-low);
+  box-shadow: 0 4px 16px rgba(41, 43, 50, 0.05);
+}
+
+/* Animated nav underline */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--ink);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link:hover::after,
+.nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Gentle floating animation for hero paper cards */
+@keyframes floatSoft {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSoft 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSoft 7s ease-in-out 1.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-delayed {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
 }
