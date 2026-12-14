@@ -37,7 +37,9 @@ export const paymentStatus = pgEnum("payment_status", [
 export const enquiries = pgTable(
   "enquiries",
   {
-    id: varchar("id", { length: 36 }).primaryKey(),
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
     status: enquiryStatus("status")
       .default("new")
       .notNull(),
@@ -51,7 +53,10 @@ export const enquiries = pgTable(
     marketingConsent: boolean("marketing_consent").default(false).notNull(),
     assignedToId: varchar("assigned_to_id", { length: 36 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
   },
   (table) => [
     index("enquiries_status_idx").on(table.status),
@@ -63,7 +68,9 @@ export const enquiries = pgTable(
 export const enquiryNotes = pgTable(
   "enquiry_notes",
   {
-    id: varchar("id", { length: 36 }).primaryKey(),
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
     enquiryId: varchar("enquiry_id", { length: 36 })
       .notNull()
       .references(() => enquiries.id, { onDelete: "cascade" }),
@@ -77,7 +84,9 @@ export const enquiryNotes = pgTable(
 export const projects = pgTable(
   "projects",
   {
-    id: varchar("id", { length: 36 }).primaryKey(),
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
     enquiryId: varchar("enquiry_id", { length: 36 }).references(
       () => enquiries.id,
       { onDelete: "set null" },
@@ -89,7 +98,10 @@ export const projects = pgTable(
     quotedAmount: numeric("quoted_amount", { precision: 12, scale: 2 }),
     currency: char("currency", { length: 3 }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
   },
   (table) => [
     index("projects_status_idx").on(table.status),
@@ -100,7 +112,9 @@ export const projects = pgTable(
 export const payments = pgTable(
   "payments",
   {
-    id: varchar("id", { length: 36 }).primaryKey(),
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
     projectId: varchar("project_id", { length: 36 })
       .notNull()
       .references(() => projects.id, { onDelete: "restrict" }),
@@ -127,7 +141,9 @@ export const payments = pgTable(
 export const auditEvents = pgTable(
   "audit_events",
   {
-    id: varchar("id", { length: 36 }).primaryKey(),
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
     actorId: varchar("actor_id", { length: 36 }),
     action: varchar("action", { length: 120 }).notNull(),
     subjectType: varchar("subject_type", { length: 80 }).notNull(),
