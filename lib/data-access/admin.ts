@@ -9,7 +9,7 @@ export const DEFAULT_CURRENCY = "INR";
 
 /** First day of the month containing `ref`, and of the next month, as YYYY-MM-DD. */
 export function monthBounds(month?: string) {
-  const ref = month && /^\d{4}-\d{2}$/.test(month) ? new Date(`${month}-01T00:00:00Z`) : new Date();
+  const ref = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? new Date(`${month}-01T00:00:00Z`) : new Date();
   const start = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), 1));
   const end = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth() + 1, 1));
   const iso = (d: Date) => d.toISOString().slice(0, 10);

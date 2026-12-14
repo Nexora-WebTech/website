@@ -33,7 +33,9 @@ CREATE TABLE "project_updates" (
 ALTER TABLE "projects" ADD COLUMN "client_id" varchar(36);--> statement-breakpoint
 ALTER TABLE "projects" ADD COLUMN "stage" "project_stage" DEFAULT 'discovery' NOT NULL;--> statement-breakpoint
 ALTER TABLE "projects" ADD COLUMN "progress" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
-ALTER TABLE "projects" ADD COLUMN "tracking_token" varchar(64) NOT NULL;--> statement-breakpoint
+ALTER TABLE "projects" ADD COLUMN "tracking_token" varchar(64);--> statement-breakpoint
+UPDATE "projects" SET "tracking_token" = md5(random()::text || clock_timestamp()::text) || md5(random()::text || id) WHERE "tracking_token" IS NULL;--> statement-breakpoint
+ALTER TABLE "projects" ALTER COLUMN "tracking_token" SET NOT NULL;--> statement-breakpoint
 ALTER TABLE "projects" ADD COLUMN "started_at" date;--> statement-breakpoint
 ALTER TABLE "projects" ADD COLUMN "due_at" date;--> statement-breakpoint
 ALTER TABLE "expenses" ADD CONSTRAINT "expenses_project_id_projects_id_fk" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint

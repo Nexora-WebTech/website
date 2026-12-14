@@ -24,8 +24,14 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
   const data = await getProject(id);
   if (!data) notFound();
   const { project, client } = data;
-  const paid = data.payments.filter((p) => p.status === "paid").reduce((t, p) => t + Number(p.amount), 0);
-  const spent = data.expenses.reduce((t, e) => t + Number(e.amount), 0);
+  // Totals per currency: never add rupees and dollars together.
+  const byCurrency = (rows: { amount: string; currency: string }[]) => {
+    const totals = new Map<string, number>();
+    for (const r of rows) totals.set(r.currency, (totals.get(r.currency) ?? 0) + Number(r.amount));
+    return totals.size ? [...totals].map(([c, t]) => formatMoney(t, c)).join(" + ") : formatMoney(0, project.currency);
+  };
+  const paid = byCurrency(data.payments.filter((p) => p.status === "paid"));
+  const spent = byCurrency(data.expenses);
 
   return (
     <>
@@ -71,8 +77,8 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
             <dt className="text-on-surface-variant">Email</dt><dd className="break-all">{client?.email ?? "—"}</dd>
             <dt className="text-on-surface-variant">Phone</dt><dd>{client?.phone ?? "—"}</dd>
             <dt className="text-on-surface-variant">Quoted</dt><dd>{project.quotedAmount ? formatMoney(project.quotedAmount, project.currency) : "—"}</dd>
-            <dt className="text-on-surface-variant">Paid</dt><dd>{formatMoney(paid, project.currency)}</dd>
-            <dt className="text-on-surface-variant">Costs</dt><dd>{formatMoney(spent, project.currency)}</dd>
+            <dt className="text-on-surface-variant">Paid</dt><dd>{paid}</dd>
+            <dt className="text-on-surface-variant">Costs</dt><dd>{spent}</dd>
           </dl>
           <div className="mt-5 border-t border-outline-variant pt-4">
             <p className="mb-2 font-label text-[11px] uppercase tracking-[0.08em] text-on-surface-variant">Client tracking page</p>
