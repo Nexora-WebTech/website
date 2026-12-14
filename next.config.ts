@@ -12,6 +12,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Docker image runs Next's self-contained server (see Dockerfile).
+  output: "standalone",
   experimental: {
     agentFeedback: true,
   },
