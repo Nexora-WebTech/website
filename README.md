@@ -19,9 +19,9 @@ to the chosen PostgreSQL environment.
 | `pnpm lint` | Run ESLint |
 | `pnpm typecheck` | Check TypeScript |
 | `pnpm build` | Create a production build |
-| `pnpm db:generate` | Generate a migration from the schema |
-| `pnpm db:migrate` | Apply pending migrations to configured PostgreSQL |
-| `pnpm db:studio` | Open Drizzle Studio for configured PostgreSQL |
+| `pnpm db:generate` | Generate a migration from the schema (no database needed) |
+| `pnpm db:migrate` | Apply pending migrations (needs `DATABASE_URL`) |
+| `pnpm db:studio` | Open Drizzle Studio (needs `DATABASE_URL`) |
 
 Read [the architecture guide](docs/architecture.md) before adding backend code
 and [the contribution guide](CONTRIBUTING.md) before starting a feature branch.
