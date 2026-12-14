@@ -1,7 +1,9 @@
 import {
   boolean,
   char,
+  date,
   index,
+  integer,
   numeric,
   pgEnum,
   pgTable,
@@ -25,6 +27,16 @@ export const projectStatus = pgEnum("project_status", [
   "paused",
   "completed",
   "cancelled",
+]);
+
+// Where a client's work is. The client tracking page shows these in order.
+export const projectStage = pgEnum("project_stage", [
+  "discovery",
+  "design",
+  "development",
+  "review",
+  "launch",
+  "support",
 ]);
 
 export const paymentStatus = pgEnum("payment_status", [
@@ -81,6 +93,22 @@ export const enquiryNotes = pgTable(
   (table) => [index("enquiry_notes_enquiry_idx").on(table.enquiryId)],
 );
 
+export const clients = pgTable(
+  "clients",
+  {
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    name: varchar("name", { length: 160 }).notNull(),
+    email: varchar("email", { length: 320 }),
+    phone: varchar("phone", { length: 40 }),
+    company: varchar("company", { length: 160 }),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("clients_created_at_idx").on(table.createdAt)],
+);
+
 export const projects = pgTable(
   "projects",
   {
@@ -91,10 +119,22 @@ export const projects = pgTable(
       () => enquiries.id,
       { onDelete: "set null" },
     ),
+    clientId: varchar("client_id", { length: 36 }).references(
+      () => clients.id,
+      { onDelete: "set null" },
+    ),
     name: varchar("name", { length: 200 }).notNull(),
     status: projectStatus("status")
       .default("planned")
       .notNull(),
+    stage: projectStage("stage").default("discovery").notNull(),
+    progress: integer("progress").default(0).notNull(),
+    // Unguessable id for the client's read-only tracking page (/track/<token>).
+    trackingToken: varchar("tracking_token", { length: 64 })
+      .notNull()
+      .$defaultFn(() => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url")),
+    startedAt: date("started_at"),
+    dueAt: date("due_at"),
     quotedAmount: numeric("quoted_amount", { precision: 12, scale: 2 }),
     currency: char("currency", { length: 3 }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -106,7 +146,48 @@ export const projects = pgTable(
   (table) => [
     index("projects_status_idx").on(table.status),
     index("projects_enquiry_idx").on(table.enquiryId),
+    index("projects_client_idx").on(table.clientId),
+    uniqueIndex("projects_tracking_token_uidx").on(table.trackingToken),
   ],
+);
+
+export const projectUpdates = pgTable(
+  "project_updates",
+  {
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    projectId: varchar("project_id", { length: 36 })
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 200 }).notNull(),
+    body: text("body"),
+    stage: projectStage("stage"),
+    // Internal notes stay off the client's tracking page.
+    visibleToClient: boolean("visible_to_client").default(true).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("project_updates_project_idx").on(table.projectId, table.createdAt)],
+);
+
+export const expenses = pgTable(
+  "expenses",
+  {
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    description: varchar("description", { length: 200 }).notNull(),
+    category: varchar("category", { length: 60 }),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    currency: char("currency", { length: 3 }).notNull(),
+    projectId: varchar("project_id", { length: 36 }).references(
+      () => projects.id,
+      { onDelete: "set null" },
+    ),
+    incurredOn: date("incurred_on").defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("expenses_incurred_on_idx").on(table.incurredOn)],
 );
 
 export const payments = pgTable(

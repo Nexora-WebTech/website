@@ -44,15 +44,24 @@ import database, secrets, or authorization modules.
 
 ## Security rules
 
-1. `/admin` denies access by default. It stays closed until Better Auth is
-   configured and `requireAdmin()` can verify a real session and staff role.
-2. Every Server Action and Route Handler performs its own authorization check.
+1. `/admin` is locked in three layers:
+   - On every production domain, `/admin` has its own Orchard route that only
+     signs in members of the Orchard project. Any new domain for the site
+     needs the same `/admin` route with Orchard protection.
+   - `requireAdmin()` returns 404 unless `ADMIN_ENABLED=true`, which is set on
+     production only. PR previews never expose the dashboard.
+   - `proxy.ts` refuses Server Action calls outside `/admin`.
+   Nothing on the public site links to `/admin`.
+2. Clients follow their project at `/track/<token>`, a private, unguessable
+   link from the project page. It shows stage, progress and updates marked
+   for the client, never money, contact details or internal notes.
+3. Every Server Action and Route Handler performs its own authorization check.
    A protected page layout is not sufficient authorization for a mutation.
-3. All untrusted input is validated with Zod before it reaches PostgreSQL.
-4. Database access stays under `lib/db` and `lib/data-access`, both server-only.
-5. Revenue is calculated from confirmed payment rows, never from an editable
+4. All untrusted input is validated with Zod before it reaches PostgreSQL.
+5. Database access stays under `lib/db` and `lib/data-access`, both server-only.
+6. Revenue is calculated from confirmed payment rows, never from an editable
    dashboard total.
-6. Secrets belong in `.env.local` locally and the hosting platform's secret
+7. Secrets belong in `.env.local` locally and the hosting platform's secret
    store in production. Only `.env.example` is committed.
 
 ## Initial business data
@@ -88,3 +97,9 @@ Visitor submits form
 
 Those are feature decisions. This foundation creates safe places for them
 without pretending unfinished authentication is functional.
+
+## Migrations
+
+`instrumentation-node.ts` applies pending migrations from `drizzle/` when the
+server starts, so deploys never need a manual `db:migrate`. Generate new ones
+with `pnpm db:generate` and commit them.
