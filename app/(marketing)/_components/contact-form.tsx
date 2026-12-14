@@ -18,7 +18,8 @@ export function ContactForm() {
     a.href = url;
     a.download = "nexora-project-enquiry.txt";
     a.click();
-    URL.revokeObjectURL(url);
+    // Revoke later: revoking right after click() can cancel the download in Safari/Firefox.
+    setTimeout(() => URL.revokeObjectURL(url), 0);
     setStatus("Your enquiry has been prepared as a text file. This demo does not submit it to Nexora.");
   }
 
