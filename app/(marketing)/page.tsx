@@ -497,7 +497,7 @@ export default function HomePage() {
               </div>
               <div className="flex flex-wrap items-center gap-4">
                 <a
-                  href="mailto:hello@nexorawebtech.com"
+                  href="mailto:nexorawebtechsupport@gmail.com"
                   className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-soft-lavender"
                 >
                   <span>Let&apos;s make it happen</span>

@@ -20,7 +20,7 @@ export function SiteFooter() {
                 Make your next move digital.
               </p>
               <p className="font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface-variant pt-1">
-                hello@nexorawebtech.com · International Studio
+                nexorawebtechsupport@gmail.com · International Studio
               </p>
             </div>
 
