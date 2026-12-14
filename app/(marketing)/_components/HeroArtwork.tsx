@@ -90,11 +90,11 @@ export function HeroArtwork() {
           </svg>
         </div>
 
-        <div className="pt-4 flex items-center justify-between gap-4">
+        <div className="pt-4 pb-2 flex flex-wrap items-center justify-between gap-4">
           <span className="font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface-variant">
             Creative technology studio
           </span>
-          <span className="font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface">
+          <span className="font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface sm:pr-4">
             Make your next move digital.
           </span>
         </div>
@@ -111,7 +111,7 @@ export function HeroArtwork() {
       </div>
 
       {/* Floating Pastel Note Card (Bottom Right) */}
-      <div className="hidden sm:flex animate-float-delayed absolute -bottom-5 -right-3 bg-soft-peach text-on-soft-peach border border-outline-variant rounded-[16px] px-4 py-3 shadow-[0_6px_20px_rgba(41,43,50,0.08)] items-center gap-2">
+      <div className="hidden sm:flex animate-float-delayed absolute -bottom-7 -right-3 bg-soft-peach text-on-soft-peach border border-outline-variant rounded-[16px] px-4 py-3 shadow-[0_6px_20px_rgba(41,43,50,0.08)] items-center gap-2">
         <LayersIcon className="w-[18px] h-[18px] shrink-0" />
         <span className="font-body text-[14px] leading-5 font-medium">
           Design + Code under one roof

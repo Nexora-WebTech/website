@@ -16,7 +16,6 @@ import {
 import { ProcessTimeline } from "./_components/ProcessTimeline";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
-import { KansoPreview, PortalPreview } from "./_components/WorkPreviews";
 
 interface ServiceCardItem {
   eyebrow: string;
@@ -151,7 +150,7 @@ export default function HomePage() {
         {/* A. HERO SECTION */}
         <section
           id="home"
-          className="max-w-[1240px] mx-auto px-4 md:px-8 pt-8 pb-12 md:pt-12 md:pb-20"
+          className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 pt-8 pb-12 md:pt-12 md:pb-20"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Column: Editorial Headline & Actions */}
@@ -222,7 +221,7 @@ export default function HomePage() {
         </section>
 
         {/* B. INTRODUCTION */}
-        <section id="intro" className="border-t border-outline-variant bg-surface-container-low">
+        <section id="intro" className="scroll-mt-20 border-t border-outline-variant bg-surface-container-low">
           <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-5 flex flex-col gap-2">
@@ -251,7 +250,7 @@ export default function HomePage() {
         </section>
 
         {/* C. SERVICES PREVIEW */}
-        <section id="services" className="border-t border-outline-variant">
+        <section id="services" className="scroll-mt-20 border-t border-outline-variant">
           <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
               <div className="flex flex-col gap-2">
@@ -327,7 +326,7 @@ export default function HomePage() {
         </section>
 
         {/* D. SELECTED WORK */}
-        <section id="work" className="border-t border-outline-variant bg-surface-container-low">
+        <section id="work" className="scroll-mt-20 border-t border-outline-variant bg-surface-container-low">
           <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
               <div className="flex flex-col gap-2">
@@ -335,117 +334,41 @@ export default function HomePage() {
                   04 / Selected Work
                 </span>
                 <h2 className="font-headline text-[28px] leading-[34px] md:text-[36px] md:leading-[42px] font-medium tracking-[-0.01em] text-on-surface">
-                  Crafted studio builds.
+                  Real work, published as it ships.
                 </h2>
               </div>
               <p className="font-body text-[16px] leading-6 text-on-surface-variant max-w-md text-pretty">
-                Studio prototypes and internal platforms demonstrating how we pair editorial design
-                with production engineering.
+                We only showcase verified client projects and live builds—never fictional mockups
+                or invented case studies.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-              {/* Project 1 */}
-              <article className="h-full bg-surface border border-outline-variant rounded-[20px] p-6 shadow-[0_4px_16px_rgba(41,43,50,0.05)] flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-1">
-                <div className="flex flex-col gap-4">
-                  <div className="overflow-hidden rounded-[16px] border border-outline-variant bg-surface-container">
-                    <KansoPreview />
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                      E-commerce · Studio Showcase
-                    </span>
-                    <span className="px-3 py-1 rounded-full bg-soft-peach text-on-soft-peach border border-outline-variant font-label text-[12px] leading-4">
-                      Prototype
-                    </span>
-                  </div>
-                  <header className="flex flex-col gap-1">
-                    <h3 className="font-headline text-[28px] leading-[34px] font-medium text-on-surface">
-                      Kanso Ceramics Storefront
-                    </h3>
-                    <p className="font-body text-[16px] leading-6 text-on-surface-variant text-pretty">
-                      An editorial online store concept featuring a tactile product catalogue,
-                      quick-view variant drawer, and distraction-free checkout flow.
-                    </p>
-                  </header>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["Next.js", "Tailwind CSS", "Stripe"].map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-3 py-1 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] leading-4"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <footer className="pt-4 border-t border-outline-variant flex items-center justify-between">
-                  <span className="font-body text-[14px] leading-5 text-on-surface-variant">
-                    Design &amp; Full-Stack Build
-                  </span>
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold transition-transform duration-200 hover:-translate-y-0.5"
-                  >
-                    <span>View Project</span>
-                    <NorthEastIcon className="w-4 h-4" />
-                  </a>
-                </footer>
-              </article>
-
-              {/* Project 2 */}
-              <article className="h-full bg-surface border border-outline-variant rounded-[20px] p-6 shadow-[0_4px_16px_rgba(41,43,50,0.05)] flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-1">
-                <div className="flex flex-col gap-4">
-                  <div className="overflow-hidden rounded-[16px] border border-outline-variant bg-surface-container">
-                    <PortalPreview />
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                      Web Application · Internal Platform
-                    </span>
-                    <span className="px-3 py-1 rounded-full bg-powder-blue text-on-powder-blue border border-outline-variant font-label text-[12px] leading-4">
-                      In-House
-                    </span>
-                  </div>
-                  <header className="flex flex-col gap-1">
-                    <h3 className="font-headline text-[28px] leading-[34px] font-medium text-on-surface">
-                      Nexora Client &amp; Milestone Portal
-                    </h3>
-                    <p className="font-body text-[16px] leading-6 text-on-surface-variant text-pretty">
-                      A structured workspace for tracking project stages from Discovery to Launch,
-                      sharing approved deliverables, and managing client feedback.
-                    </p>
-                  </header>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["React", "PostgreSQL", "TypeScript"].map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-3 py-1 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] leading-4"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <footer className="pt-4 border-t border-outline-variant flex items-center justify-between">
-                  <span className="font-body text-[14px] leading-5 text-on-surface-variant">
-                    Product Architecture &amp; UI
-                  </span>
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold transition-transform duration-200 hover:-translate-y-0.5"
-                  >
-                    <span>View Project</span>
-                    <NorthEastIcon className="w-4 h-4" />
-                  </a>
-                </footer>
-              </article>
+            <div className="bg-surface border border-outline-variant rounded-[20px] p-8 md:p-10 shadow-[0_4px_16px_rgba(41,43,50,0.05)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div className="flex flex-col gap-2 max-w-xl">
+                <span className="inline-flex w-fit items-center px-3 py-1 rounded-full bg-sage-green text-on-sage-green border border-outline-variant font-label text-[12px] leading-4">
+                  Inaugural Case Studies · Coming Soon
+                </span>
+                <h3 className="font-headline text-[28px] leading-[34px] font-medium text-on-surface">
+                  Our first public portfolio pieces are in progress.
+                </h3>
+                <p className="font-body text-[16px] leading-6 text-on-surface-variant text-pretty">
+                  As our studio completes its initial client builds, full case studies with real
+                  screenshots and outcomes will be published here.
+                </p>
+              </div>
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold transition-transform duration-200 hover:-translate-y-0.5 shrink-0"
+              >
+                <span>Start a project</span>
+                <NorthEastIcon className="w-4 h-4" />
+              </a>
             </div>
           </div>
         </section>
 
         {/* E. HOW WE WORK */}
-        <section id="process" className="border-t border-outline-variant">
+        <section id="process" className="scroll-mt-20 border-t border-outline-variant">
           <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
               <div className="flex flex-col gap-2">
@@ -468,7 +391,7 @@ export default function HomePage() {
         {/* F. TRANSPARENT PRICING PREVIEW */}
         <section
           id="pricing-preview"
-          className="border-t border-outline-variant bg-surface-container-low"
+          className="scroll-mt-20 border-t border-outline-variant bg-surface-container-low"
         >
           <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
@@ -520,7 +443,7 @@ export default function HomePage() {
         </section>
 
         {/* G. WHY NEXORA */}
-        <section id="about" className="border-t border-outline-variant">
+        <section id="about" className="scroll-mt-20 border-t border-outline-variant">
           <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-4 flex flex-col gap-2">
@@ -557,7 +480,7 @@ export default function HomePage() {
         </section>
 
         {/* H. FINAL CALL TO ACTION */}
-        <section id="contact" className="border-t border-outline-variant bg-surface-container-low">
+        <section id="contact" className="scroll-mt-20 border-t border-outline-variant bg-surface-container-low">
           <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
             <div className="bg-soft-lavender text-on-soft-lavender border border-outline-variant rounded-[28px] p-8 md:p-12 shadow-[0_8px_28px_rgba(41,43,50,0.06)] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div className="flex flex-col gap-2 max-w-xl">
