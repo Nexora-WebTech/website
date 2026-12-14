@@ -1,0 +1,44 @@
+name: Claude PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# A new push to the same PR cancels the review still running for the old one.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip drafts, and PRs from forks (they get no secrets, so they'd only fail).
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Post as github-actions[bot], so the Claude GitHub App doesn't need installing.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request for bugs, security risks and code quality.
+            This is a Next.js site (pnpm, Drizzle + Postgres).
+
+            - Use `gh pr diff` and `gh pr view` to read the change.
+            - Put each concrete problem on the exact line with an inline comment, saying what breaks and how to fix it.
+            - Finish with one short top-level comment (`gh pr comment`) summarising the review. If you found nothing worth changing, say so in one line.
+            - Skip style nitpicks that a formatter or linter would catch.
+            - This may be a re-review after new pushes. First read what is already posted (`gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments` for inline comments, `gh pr view --comments` for summaries). Don't repeat a finding that is already there, and only post a new summary if something changed.
+          claude_args: |
+            --model claude-opus-5-5
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*)"
