@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { HeroArtwork } from "./_components/HeroArtwork";
 import {
   ArrowForwardIcon,
@@ -14,8 +15,6 @@ import {
   WebIcon,
 } from "./_components/Icons";
 import { ProcessTimeline } from "./_components/ProcessTimeline";
-import { SiteFooter } from "./_components/SiteFooter";
-import { SiteHeader } from "./_components/SiteHeader";
 
 interface ServiceCardItem {
   eyebrow: string;
@@ -24,6 +23,7 @@ interface ServiceCardItem {
   tags: string[];
   startingPrice: string;
   ariaLabel: string;
+  href: string;
   surfaceClass: string;
   textClass: string;
   icon: ReactNode;
@@ -38,6 +38,7 @@ const SERVICES: ServiceCardItem[] = [
     tags: ["Business websites", "Landing pages", "Portfolios"],
     startingPrice: "From $49 · Explore service",
     ariaLabel: "Explore Website Development pricing",
+    href: "/services#websites",
     surfaceClass: "bg-soft-lavender text-on-soft-lavender",
     textClass: "text-on-soft-lavender",
     icon: <WebIcon className="w-5 h-5 text-on-surface" />,
@@ -50,6 +51,7 @@ const SERVICES: ServiceCardItem[] = [
     tags: ["Dashboards", "Client portals", "Custom platforms"],
     startingPrice: "From $149 · Explore service",
     ariaLabel: "Explore Web Application Development pricing",
+    href: "/services#applications",
     surfaceClass: "bg-powder-blue text-on-powder-blue",
     textClass: "text-on-powder-blue",
     icon: <TerminalIcon className="w-5 h-5 text-on-surface" />,
@@ -62,6 +64,7 @@ const SERVICES: ServiceCardItem[] = [
     tags: ["Wireframes", "Prototypes", "Design systems"],
     startingPrice: "From $29 · Explore service",
     ariaLabel: "Explore UI/UX Design pricing",
+    href: "/services#design",
     surfaceClass: "bg-soft-peach text-on-soft-peach",
     textClass: "text-on-soft-peach",
     icon: <DrawIcon className="w-5 h-5 text-on-surface" />,
@@ -74,6 +77,7 @@ const SERVICES: ServiceCardItem[] = [
     tags: ["Product catalogues", "Shopping carts", "Checkout"],
     startingPrice: "From $99 · Explore service",
     ariaLabel: "Explore E-commerce Development pricing",
+    href: "/services#commerce",
     surfaceClass: "bg-sage-green text-on-sage-green",
     textClass: "text-on-sage-green",
     icon: <ShoppingBagIcon className="w-5 h-5 text-on-surface" />,
@@ -143,10 +147,7 @@ const STRENGTHS = [
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col paper-grain">
-      <SiteHeader />
-
-      <main className="flex-1">
+    <>
         {/* A. HERO SECTION */}
         <section
           id="home"
@@ -311,13 +312,13 @@ export default function HomePage() {
                     >
                       {service.startingPrice}
                     </span>
-                    <a
-                      href="#pricing-preview"
+                    <Link
+                      href={service.href}
                       aria-label={service.ariaLabel}
                       className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary transition-transform duration-200 hover:translate-x-0.5"
                     >
                       <ArrowForwardIcon className="w-[18px] h-[18px]" />
-                    </a>
+                    </Link>
                   </footer>
                 </article>
               ))}
@@ -429,13 +430,13 @@ export default function HomePage() {
                       {item.note}
                     </p>
                   </div>
-                  <a
-                    href="#contact"
+                  <Link
+                    href="/contact"
                     className="font-body text-[14px] leading-5 font-semibold text-on-surface inline-flex items-center gap-1 hover:underline"
                   >
                     <span>Request quote</span>
                     <ArrowForwardIcon className="w-4 h-4" />
-                  </a>
+                  </Link>
                 </div>
               ))}
             </div>
@@ -507,9 +508,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-      </main>
-
-      <SiteFooter />
-    </div>
+    </>
   );
 }

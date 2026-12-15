@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { NorthIcon } from "./Icons";
 
 export function SiteFooter() {
@@ -28,36 +29,36 @@ export function SiteFooter() {
               <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
                 Explore
               </span>
-              <a href="#home" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+              <Link href="/" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                 Home
-              </a>
-              <a href="#services" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+              </Link>
+              <Link href="/services" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                 Services
-              </a>
-              <a
-                href="#pricing-preview"
+              </Link>
+              <Link
+                href="/pricing"
                 className="font-body text-[14px] leading-5 text-on-surface hover:underline"
               >
                 Pricing
-              </a>
-              <a href="#work" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+              </Link>
+              <Link href="/#work" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                 Our Work
-              </a>
-              <a href="#about" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+              </Link>
+              <Link href="/about" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                 About
-              </a>
+              </Link>
             </div>
 
             <div className="md:col-span-3 flex flex-col gap-2">
               <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
                 Company
               </span>
-              <a href="#contact" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+              <Link href="/contact" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                 Contact
-              </a>
-              <a href="#process" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+              </Link>
+              <Link href="/about#process" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                 How We Work
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -66,7 +67,7 @@ export function SiteFooter() {
               © 2026 Nexora WebTech. Thoughtful technology.
             </span>
             <a
-              href="#home"
+              href="#site-header"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface border border-outline-variant font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface hover:bg-surface-container transition-colors duration-200"
             >
               <span>Back to top</span>
