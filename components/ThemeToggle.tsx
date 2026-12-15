@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
+
+function applyStoredTheme() {
+  const saved = localStorage.getItem("nexora-theme");
+  const prefersDark =
+    saved === "dark" ||
+    (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", prefersDark);
+}
 
 function subscribeTheme(callback: () => void) {
   const observer = new MutationObserver(callback);
@@ -26,13 +34,10 @@ export function ThemeToggle() {
     getServerSnapshot
   );
 
-  useEffect(() => {
-    const saved = localStorage.getItem("nexora-theme");
-    const prefersDark =
-      saved === "dark" ||
-      (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.classList.toggle("dark", prefersDark);
-  }, []);
+  // The inline script in app/layout.tsx applies the theme before first paint.
+  // React's dev Strict Mode remount resets <html>'s class, so re-apply it
+  // before paint here too (a no-op in production).
+  useLayoutEffect(applyStoredTheme, []);
 
   const toggleTheme = () => {
     const next = !isDark;

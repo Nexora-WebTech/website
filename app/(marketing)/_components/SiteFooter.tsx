@@ -20,7 +20,7 @@ export function SiteFooter() {
                 Make your next move digital.
               </p>
               <p className="font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface-variant pt-1">
-                hello@nexorawebtech.com · International Studio
+                nexorawebtechsupport@gmail.com · International Studio
               </p>
             </div>
 
@@ -55,35 +55,8 @@ export function SiteFooter() {
               <a href="#contact" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                 Contact
               </a>
-              <a href="#about" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
-                Careers
-              </a>
               <a href="#process" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                 How We Work
-              </a>
-            </div>
-
-            <div className="md:col-span-3 flex flex-col gap-2">
-              <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                Legal
-              </span>
-              <a
-                href="#home"
-                className="font-body text-[14px] leading-5 text-on-surface-variant hover:text-on-surface"
-              >
-                Privacy Policy
-              </a>
-              <a
-                href="#home"
-                className="font-body text-[14px] leading-5 text-on-surface-variant hover:text-on-surface"
-              >
-                Terms &amp; Conditions
-              </a>
-              <a
-                href="#home"
-                className="font-body text-[14px] leading-5 text-on-surface-variant hover:text-on-surface"
-              >
-                Refund &amp; Cancellation
               </a>
             </div>
           </div>

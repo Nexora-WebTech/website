@@ -13,26 +13,55 @@ const NAV_ITEMS = [
   { label: "Contact", href: "#contact", id: "contact" },
 ] as const;
 
+// Every top-level section on the page, in order. Sections that aren't nav
+// targets are observed too so the previous link doesn't stay highlighted
+// while they are on screen.
+const OBSERVED_SECTION_IDS = [
+  "home",
+  "intro",
+  "services",
+  "work",
+  "process",
+  "pricing-preview",
+  "about",
+  "contact",
+];
+
 export function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+    const sections = OBSERVED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null
     );
     if (sections.length === 0) return;
 
+    // Visible height (px) of each section inside the observer band. The callback
+    // only receives entries that changed, so keep the latest value for every
+    // section and pick the winner from the whole map.
+    const visibleHeights = new Map<string, number>();
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
+        for (const entry of entries) {
+          visibleHeights.set(
+            entry.target.id,
+            entry.isIntersecting ? entry.intersectionRect.height : 0
+          );
         }
+        let bestId: string | null = null;
+        let bestHeight = 0;
+        for (const [id, height] of visibleHeights) {
+          if (height > bestHeight) {
+            bestId = id;
+            bestHeight = height;
+          }
+        }
+        // Sections without a nav link (#intro, #process) clear the highlight.
+        if (bestId) setActiveSection(bestId);
       },
-      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.25, 0.5] }
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] }
     );
 
     sections.forEach((section) => observer.observe(section));

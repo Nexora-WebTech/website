@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 interface StageTask {
   done: boolean;
@@ -117,6 +117,19 @@ const STAGES: PortalStage[] = [
 export function PortalPipeline() {
   const [selectedKey, setSelectedKey] = useState<string>("development");
   const current = STAGES.find((s) => s.key === selectedKey) ?? STAGES[4];
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let next: number | null = null;
+    if (e.key === "ArrowRight") next = (idx + 1) % STAGES.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + STAGES.length) % STAGES.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = STAGES.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    setSelectedKey(STAGES[next].key);
+    tabRefs.current[next]?.focus();
+  };
 
   return (
     <section
@@ -146,15 +159,22 @@ export function PortalPipeline() {
         aria-label="Project stages"
         className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5"
       >
-        {STAGES.map((stage) => {
+        {STAGES.map((stage, idx) => {
           const isSelected = stage.key === selectedKey;
           return (
             <button
               key={stage.key}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              id={`portal-stage-tab-${stage.key}`}
               type="button"
               role="tab"
               aria-selected={isSelected}
+              aria-controls="portal-stage-panel"
+              tabIndex={isSelected ? 0 : -1}
               onClick={() => setSelectedKey(stage.key)}
+              onKeyDown={(e) => handleKeyDown(e, idx)}
               className={`text-left p-3 rounded-[16px] ${stage.pillClass} border flex flex-col gap-0.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${
                 isSelected ? "border-ink font-semibold" : "border-outline-variant hover:bg-surface-container"
               }`}
@@ -167,7 +187,13 @@ export function PortalPipeline() {
       </div>
 
       {/* Selected Stage Task Checklist */}
-      <div className="p-4 rounded-[20px] bg-surface border border-outline-variant grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div
+        id="portal-stage-panel"
+        role="tabpanel"
+        aria-labelledby={`portal-stage-tab-${current.key}`}
+        tabIndex={0}
+        className="p-4 rounded-[20px] bg-surface border border-outline-variant grid grid-cols-1 lg:grid-cols-12 gap-4 items-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+      >
         <div className="lg:col-span-5 flex flex-col gap-1">
           <span className="font-title text-[18px] leading-6 font-semibold text-on-surface">
             {current.title}
