@@ -31,14 +31,18 @@ declare global {
 export function ChatWidget() {
   // Keep the chat window in step with the site's theme toggle.
   useEffect(() => {
-    const observer = new MutationObserver(() => {
+    const sync = () => {
       const chat = window.$chatwoot;
       if (!chat) return;
       const scheme = siteScheme();
       // Before the widget has loaded, it reads darkMode from here on load.
       chat.darkMode = scheme;
       if (chat.hasLoaded) chat.setColorScheme(scheme);
-    });
+    };
+    // The widget outlives this layout, so the theme may have changed while
+    // another section of the site was open: sync once on mount too.
+    sync();
+    const observer = new MutationObserver(sync);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
   }, []);
