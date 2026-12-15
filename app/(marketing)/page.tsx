@@ -155,7 +155,7 @@ export default function HomePage() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Column: Editorial Headline & Actions */}
-            <div className="lg:col-span-7 flex flex-col items-start gap-6">
+            <div className="lg:col-span-7 flex flex-col items-start gap-6 animate-fade-up">
               <div className="flex flex-wrap items-center gap-4">
                 <span className="font-label text-[12px] leading-4 tracking-[0.06em] font-medium uppercase text-on-surface-variant">
                   NEXORA WEBTECH · DIGITAL STUDIO / 01
@@ -272,7 +272,7 @@ export default function HomePage() {
               {SERVICES.map((service) => (
                 <article
                   key={service.eyebrow}
-                  className={`h-full ${service.surfaceClass} border border-outline-variant rounded-[20px] p-8 shadow-[0_4px_16px_rgba(41,43,50,0.05)] flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-1`}
+                  className={`h-full ${service.surfaceClass} border border-outline-variant rounded-[20px] p-8 shadow-[0_4px_16px_rgba(41,43,50,0.05)] flex flex-col justify-between gap-6 paper-card-hover`}
                 >
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center justify-between">
@@ -414,7 +414,7 @@ export default function HomePage() {
               {PRICING_PREVIEW.map((item) => (
                 <div
                   key={item.category}
-                  className="bg-surface border border-outline-variant rounded-[20px] p-6 flex flex-col justify-between gap-4"
+                  className="bg-surface border border-outline-variant rounded-[20px] p-6 flex flex-col justify-between gap-4 paper-card-hover"
                 >
                   <div className="flex flex-col gap-1">
                     <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
@@ -464,7 +464,7 @@ export default function HomePage() {
                 {STRENGTHS.map((strength) => (
                   <div
                     key={strength.title}
-                    className="p-6 rounded-[20px] bg-surface-container-low border border-outline-variant flex flex-col gap-1.5"
+                    className="p-6 rounded-[20px] bg-surface-container-low border border-outline-variant flex flex-col gap-1.5 paper-card-hover"
                   >
                     {strength.icon}
                     <h3 className="font-title text-[18px] leading-6 font-semibold text-on-surface mt-1">
