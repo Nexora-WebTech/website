@@ -11,6 +11,7 @@ declare global {
   interface Window {
     chatwootSettings?: Record<string, unknown>;
     chatwootSDK?: { run: (options: { websiteToken: string; baseUrl: string }) => void };
+    $chatwoot?: { hasLoaded?: boolean; toggle: (state?: "open" | "close") => void };
   }
 }
 
