@@ -10,7 +10,7 @@ export function ChatCta({ className, children }: { className?: string; children:
       href="mailto:nexorawebtechsupport@gmail.com"
       className={className}
       onClick={(event) => {
-        if (window.$chatwoot) {
+        if (window.$chatwoot?.hasLoaded) {
           event.preventDefault();
           window.$chatwoot.toggle("open");
         }
