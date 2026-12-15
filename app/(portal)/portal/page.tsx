@@ -1,3 +1,5 @@
+import { UserButton } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PortalFeedback } from "./_components/PortalFeedback";
@@ -58,7 +60,11 @@ const MILESTONES = [
   },
 ];
 
-export default function ClientPortalPage() {
+export default async function ClientPortalPage() {
+  // This is the authoritative access check. Signed-out visitors are redirected
+  // to Clerk and returned to this page after they authenticate.
+  await auth.protect();
+
   return (
     <div className="min-h-screen flex flex-col paper-grain">
       {/* Authenticated Client Portal Header */}
@@ -82,15 +88,13 @@ export default function ClientPortalPage() {
             <ThemeToggle />
             <div className="hidden sm:flex flex-col items-end">
               <span className="font-body text-[14px] leading-5 font-medium text-on-surface">
-                Maya Lin
+                Client account
               </span>
               <span className="font-label text-[12px] leading-4 text-on-surface-variant">
-                Kanso Studio · Authorised Client
+                Authenticated with Clerk
               </span>
             </div>
-            <div className="w-10 h-10 rounded-full bg-soft-peach text-on-soft-peach border border-outline-variant flex items-center justify-center font-title text-[16px] font-semibold">
-              ML
-            </div>
+            <UserButton />
           </div>
         </div>
       </header>

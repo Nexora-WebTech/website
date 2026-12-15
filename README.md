@@ -5,11 +5,12 @@ Next.js application for Nexora's public website and private business dashboard.
 ## Local setup
 
 1. Install packages with `pnpm install`.
-2. Copy `.env.example` to `.env.local` and add a real PostgreSQL connection URL.
+2. Copy `.env.example` to `.env.local`, add a real PostgreSQL connection URL,
+   and add the publishable and secret keys from your Clerk application.
 3. Run `pnpm dev` and open <http://localhost:3000>.
 
-The admin route is intentionally unavailable until authentication is connected
-to the chosen PostgreSQL environment.
+The client portal at `/portal` requires a signed-in Clerk user. The admin route
+remains intentionally unavailable until its separate staff authorization is connected.
 
 ## Commands
 

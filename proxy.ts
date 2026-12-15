@@ -1,3 +1,4 @@
+import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Only /admin is behind the Orchard login, and the edge decides that from the
@@ -13,7 +14,7 @@ const ADMIN_RAW_PATH = /^\/admin(?:\/[A-Za-z0-9_-]+)*\/?$/;
 // handlers don't run Server Actions, and each checks its own secret.
 const WEBHOOK_RAW_PATH = /^\/api\/webhooks\/chatwoot\/[A-Za-z0-9_-]{32,128}$/;
 
-export function proxy(request: NextRequest) {
+function enforceRequestBoundary(request: NextRequest) {
   const isAction = request.method !== "GET" && request.method !== "HEAD";
   const path = rawPath(request.url);
   const isWebhook =
@@ -26,6 +27,11 @@ export function proxy(request: NextRequest) {
   }
   return NextResponse.next();
 }
+
+// Clerk verifies and refreshes the session for every request. Authorization is
+// still enforced at the resource itself (for example, in /portal/page.tsx), so
+// a proxy bypass cannot expose protected data.
+export default clerkMiddleware((_auth, request) => enforceRequestBoundary(request));
 
 function rawPath(url: string) {
   // Everything between the host and the query/fragment, exactly as sent.
