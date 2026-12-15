@@ -1,6 +1,6 @@
 import "server-only";
 
-import { timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 
 import { getDatabase } from "@/lib/db/client";
@@ -11,6 +11,26 @@ export function validWebhookToken(token: string): boolean {
   const expected = process.env.CHATWOOT_WEBHOOK_TOKEN ?? "";
   if (expected.length < 32 || token.length !== expected.length) return false;
   return timingSafeEqual(Buffer.from(token), Buffer.from(expected));
+}
+
+/**
+ * Optional second check: Chatwoot's webhook signing secret
+ * (CHATWOOT_WEBHOOK_SECRET). Returns "unset" when no secret is configured.
+ * Accepts X-Chatwoot-Signature as HMAC-SHA256 over "<timestamp>.<body>"
+ * (or the bare body), hex, with or without a "sha256=" prefix.
+ */
+export function checkSignature(body: string, headers: Headers): "unset" | "valid" | "invalid" {
+  const secret = process.env.CHATWOOT_WEBHOOK_SECRET ?? "";
+  if (!secret) return "unset";
+  const sig = (headers.get("x-chatwoot-signature") ?? "").replace(/^sha256=/i, "").trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(sig)) return "invalid";
+  const ts = headers.get("x-chatwoot-timestamp") ?? "";
+  const given = Buffer.from(sig, "hex");
+  for (const signed of ts ? [`${ts}.${body}`, body] : [body]) {
+    const want = createHmac("sha256", secret).update(signed).digest();
+    if (timingSafeEqual(want, given)) return "valid";
+  }
+  return "invalid";
 }
 
 type Sender = { name?: string | null; email?: string | null; phone_number?: string | null; type?: string };

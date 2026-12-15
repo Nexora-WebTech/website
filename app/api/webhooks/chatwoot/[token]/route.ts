@@ -1,4 +1,4 @@
-import { recordChatwootEvent, validWebhookToken } from "@/lib/integrations/chatwoot";
+import { checkSignature, recordChatwootEvent, validWebhookToken } from "@/lib/integrations/chatwoot";
 
 // Chatwoot → admin enquiries. The secret is the last URL segment, set in
 // Chatwoot (Settings → Integrations → Webhooks) and as CHATWOOT_WEBHOOK_TOKEN.
@@ -8,6 +8,13 @@ export async function POST(request: Request, { params }: RouteContext<"/api/webh
 
   const body = await request.text();
   if (body.length > 256 * 1024) return new Response("Too large", { status: 413 });
+  // Signature check runs in log-only mode until a real delivery confirms the
+  // format; set CHATWOOT_ENFORCE_SIGNATURE=true to reject unsigned requests.
+  const signature = checkSignature(body, request.headers);
+  if (signature !== "unset") console.info(`Chatwoot webhook signature: ${signature}`);
+  if (signature === "invalid" && process.env.CHATWOOT_ENFORCE_SIGNATURE === "true") {
+    return new Response("Bad signature", { status: 401 });
+  }
   let payload: unknown;
   try {
     payload = JSON.parse(body);
