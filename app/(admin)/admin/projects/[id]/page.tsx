@@ -3,9 +3,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { getProject } from "@/lib/data-access/admin";
-import { STAGES, formatMoney, stageLabel } from "@/lib/finance/profit-share";
+import { formatMoney } from "@/lib/finance/profit-share";
 
-import { addExpense, postUpdate, recordPayment, updateProgress } from "../../actions";
+import { addExpense, addFile, addTask, deleteFile, deleteTask, markPaymentPaid, postUpdate, recordPayment, replyToClient, toggleTask, updateProgress } from "../../actions";
 import { BackLink, Card, Empty, Loading, Pill, StageTrack, buttonClass, formatDate, ghostButtonClass, inputClass, labelClass } from "../../_components/ui";
 import { CopyLink } from "./copy-link";
 
@@ -30,6 +30,7 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
     for (const r of rows) totals.set(r.currency, (totals.get(r.currency) ?? 0) + Number(r.amount));
     return totals.size ? [...totals].map(([c, t]) => formatMoney(t, c)).join(" + ") : formatMoney(0, project.currency);
   };
+  const stageName = (stageId: string | null) => data.stages.find((s) => s.id === stageId)?.name ?? null;
   const paid = byCurrency(data.payments.filter((p) => p.status === "paid"));
   const spent = byCurrency(data.expenses);
 
@@ -47,16 +48,16 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <Card title="Progress">
           <div className="mb-5">
-            <StageTrack stage={project.stage} progress={project.progress} />
+            <StageTrack stages={data.stages} stageId={project.stageId} progress={project.progress} />
             <p className="mt-2 font-body text-[14px] text-on-surface-variant">
-              {stageLabel(project.stage)} · {project.progress}% · due {formatDate(project.dueAt)}
+              {stageName(project.stageId) ?? "No stage"} · {project.progress}% · due {formatDate(project.dueAt)}
             </p>
           </div>
           <form action={updateProgress} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="projectId" value={project.id} />
             <label className={labelClass}>Stage
-              <select name="stage" defaultValue={project.stage} className={inputClass}>
-                {STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              <select name="stageId" defaultValue={project.stageId ?? data.stages[0]?.id} className={inputClass}>
+                {data.stages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </label>
             <label className={labelClass}>Status
@@ -72,7 +73,8 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
 
         <Card title="Client">
           <dl className="grid grid-cols-[90px_1fr] gap-y-1.5 font-body text-[14px]">
-            <dt className="text-on-surface-variant">Name</dt><dd>{client?.name ?? "—"}</dd>
+            <dt className="text-on-surface-variant">Name</dt><dd>{client ? <a href={`/admin/clients/${client.id}`} className="underline-offset-4 hover:underline">{client.name}</a> : "—"}</dd>
+            <dt className="text-on-surface-variant">Portal</dt><dd>{client?.clerkUserId ? "Has access" : "No access yet"}</dd>
             <dt className="text-on-surface-variant">Company</dt><dd>{client?.company ?? "—"}</dd>
             <dt className="text-on-surface-variant">Email</dt><dd className="break-all">{client?.email ?? "—"}</dd>
             <dt className="text-on-surface-variant">Phone</dt><dd>{client?.phone ?? "—"}</dd>
@@ -106,7 +108,7 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
                   <span className="font-medium">{u.title}</span>
                   <span className="flex items-center gap-2 text-on-surface-variant">
                     {!u.visibleToClient && <Pill>internal</Pill>}
-                    {u.stage && <Pill>{stageLabel(u.stage)}</Pill>}
+                    {stageName(u.stageId) && <Pill>{stageName(u.stageId)}</Pill>}
                     {formatDate(u.createdAt)}
                   </span>
                 </div>
@@ -125,15 +127,29 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
             <label className={labelClass}>Currency<input name="currency" defaultValue={project.currency} maxLength={3} className={inputClass} /></label>
             <label className={labelClass}>Method<input name="provider" defaultValue="Bank transfer" maxLength={40} className={inputClass} /></label>
             <label className={labelClass}>Date paid<input name="paidAt" type="date" className={inputClass} /></label>
+            <label className={labelClass}>Status
+              <select name="status" defaultValue="paid" className={inputClass}><option value="paid">Paid</option><option value="pending">Pending (invoice sent)</option></select>
+            </label>
+            <label className={labelClass}>Shown to client as<input name="description" maxLength={200} className={inputClass} placeholder="50% project deposit" /></label>
             <label className={`${labelClass} sm:col-span-2`}>Reference<input name="reference" maxLength={190} className={inputClass} placeholder="Transaction id (optional)" /></label>
             <div className="sm:col-span-2"><button className={ghostButtonClass}>Record payment</button></div>
           </form>
           {data.payments.length === 0 ? <Empty>No payments yet.</Empty> : (
             <ul className="divide-y divide-outline-variant font-body text-[14px]">
               {data.payments.map((p) => (
-                <li key={p.id} className="flex justify-between py-1.5">
-                  <span>{formatDate(p.paidAt ?? p.createdAt)} · {p.provider}{p.providerReference ? ` · ${p.providerReference}` : ""}</span>
-                  <span className="font-medium">{formatMoney(p.amount, p.currency)}</span>
+                <li key={p.id} className="flex items-center justify-between gap-2 py-1.5">
+                  <span>{formatDate(p.paidAt ?? p.createdAt)} · {p.description ?? p.provider}{p.providerReference ? ` · ${p.providerReference}` : ""}</span>
+                  <span className="flex items-center gap-2">
+                    {p.status !== "paid" && <Pill>{p.status}</Pill>}
+                    {p.status === "pending" && (
+                      <form action={markPaymentPaid}>
+                        <input type="hidden" name="projectId" value={project.id} />
+                        <input type="hidden" name="paymentId" value={p.id} />
+                        <button className={ghostButtonClass}>Mark paid</button>
+                      </form>
+                    )}
+                    <span className="font-medium">{formatMoney(p.amount, p.currency)}</span>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -158,6 +174,86 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
               ))}
             </ul>
           )}
+        </Card>
+      </div>
+
+      <Card title="Client portal: stage tasks">
+        <p className="mb-4 font-body text-[13px] text-on-surface-variant">Checklist items the client sees under each stage in their portal.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {data.stages.map((s) => {
+            const items = data.tasks.filter((t) => t.stageId === s.id);
+            return (
+              <div key={s.id} className="rounded-[14px] border border-outline-variant p-3">
+                <p className="mb-2 font-body text-[14px] font-medium">{s.name}{s.id === project.stageId && " (current)"}</p>
+                <ul className="mb-2 flex flex-col gap-1">
+                  {items.map((t) => (
+                    <li key={t.id} className="flex items-center justify-between gap-2 font-body text-[14px]">
+                      <form action={toggleTask} className="flex items-center gap-2">
+                        <input type="hidden" name="projectId" value={project.id} />
+                        <input type="hidden" name="taskId" value={t.id} />
+                        <button className="text-left" title="Toggle done">{t.done ? "☑" : "☐"} {t.label}</button>
+                      </form>
+                      <form action={deleteTask}>
+                        <input type="hidden" name="projectId" value={project.id} />
+                        <input type="hidden" name="taskId" value={t.id} />
+                        <button className="font-label text-[11px] text-on-surface-variant hover:text-on-surface">remove</button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+                <form action={addTask} className="flex gap-2">
+                  <input type="hidden" name="projectId" value={project.id} />
+                  <input type="hidden" name="stageId" value={s.id} />
+                  <input name="label" required maxLength={200} placeholder="Add a task" className={inputClass} />
+                  <button className={ghostButtonClass}>Add</button>
+                </form>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title="Client portal: files">
+          <form action={addFile} className="mb-4 grid gap-3 sm:grid-cols-2">
+            <input type="hidden" name="projectId" value={project.id} />
+            <label className={labelClass}>Type<input name="kind" required maxLength={60} defaultValue="Design spec" className={inputClass} /></label>
+            <label className={labelClass}>Title<input name="title" required maxLength={200} className={inputClass} /></label>
+            <label className={`${labelClass} sm:col-span-2`}>Link (https)<input name="url" type="url" required maxLength={2000} className={inputClass} placeholder="https://…" /></label>
+            <div className="sm:col-span-2"><button className={ghostButtonClass}>Share file</button></div>
+          </form>
+          {data.files.length === 0 ? <Empty>No files shared.</Empty> : (
+            <ul className="divide-y divide-outline-variant font-body text-[14px]">
+              {data.files.map((f) => (
+                <li key={f.id} className="flex items-center justify-between gap-2 py-1.5">
+                  <a href={f.url} target="_blank" rel="noreferrer noopener" className="break-all underline-offset-4 hover:underline">{f.kind} · {f.title}</a>
+                  <form action={deleteFile}>
+                    <input type="hidden" name="projectId" value={project.id} />
+                    <input type="hidden" name="fileId" value={f.id} />
+                    <button className="font-label text-[11px] text-on-surface-variant hover:text-on-surface">remove</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card title="Client portal: feedback">
+          {data.messages.length === 0 ? <Empty>No messages yet.</Empty> : (
+            <ol className="mb-4 flex max-h-80 flex-col gap-2 overflow-y-auto">
+              {data.messages.map((m) => (
+                <li key={m.id} className={`rounded-[12px] border border-outline-variant p-2.5 font-body text-[14px] ${m.fromClient ? "bg-soft-peach" : "bg-surface-container"}`}>
+                  <p className="font-label text-[11px] text-on-surface-variant">{m.fromClient ? client?.name ?? "Client" : "Nexora team"} · {formatDate(m.createdAt)}</p>
+                  <p className="whitespace-pre-wrap">{m.body}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          <form action={replyToClient} className="flex flex-col gap-2">
+            <input type="hidden" name="projectId" value={project.id} />
+            <textarea name="body" required rows={2} maxLength={4000} className={inputClass} placeholder="Reply to the client" />
+            <div><button className={ghostButtonClass}>Send reply</button></div>
+          </form>
         </Card>
       </div>
     </>

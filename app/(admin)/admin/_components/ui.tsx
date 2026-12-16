@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { STAGES } from "@/lib/finance/profit-share";
 
 export const inputClass =
   "w-full rounded-[10px] border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-[14px] text-on-surface outline-none focus:border-ink";
@@ -35,15 +34,15 @@ export function Stat({ label, value, tone = "lavender" }: { label: string; value
   );
 }
 
-export function StageTrack({ stage, progress }: { stage: string; progress: number }) {
-  const current = STAGES.findIndex((s) => s.id === stage);
+export function StageTrack({ stages, stageId, progress }: { stages: { id: string; name: string }[]; stageId: string | null; progress: number }) {
+  const current = stages.findIndex((s) => s.id === stageId);
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-1" aria-label={`Stage ${current + 1} of ${STAGES.length}`}>
-        {STAGES.map((s, i) => (
+      <div className="flex gap-1" aria-label={`Stage ${current + 1} of ${stages.length}`}>
+        {stages.map((s, i) => (
           <span
             key={s.id}
-            title={s.label}
+            title={s.name}
             className={`h-1.5 flex-1 rounded-full ${i < current ? "bg-ink" : i === current ? "bg-ink/60" : "bg-surface-container-high"}`}
           />
         ))}

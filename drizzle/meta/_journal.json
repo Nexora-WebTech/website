@@ -22,6 +22,20 @@
       "when": 1797266565058,
       "tag": "0002_fast_puma",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797412316119,
+      "tag": "0003_portal_stages",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797412325155,
+      "tag": "0004_drop_stage_enum",
+      "breakpoints": true
     }
   ]
 }

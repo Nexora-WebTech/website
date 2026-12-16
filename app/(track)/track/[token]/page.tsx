@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { getTrackingView } from "@/lib/data-access/admin";
-import { STAGES, stageLabel } from "@/lib/finance/profit-share";
 
 export const metadata: Metadata = {
   title: "Project progress · Nexora WebTech",
@@ -32,7 +31,8 @@ async function Tracking({ params }: { params: PageProps<"/track/[token]">["param
   const { token } = await params;
   const view = await getTrackingView(token);
   if (!view) notFound();
-  const current = STAGES.findIndex((s) => s.id === view.stage);
+  const current = view.stages.findIndex((s) => s.id === view.stageId);
+  const stageName = view.stages[current]?.name ?? "—";
 
   return (
     <>
@@ -42,7 +42,7 @@ async function Tracking({ params }: { params: PageProps<"/track/[token]">["param
         </p>
         <h1 className="font-display text-[44px] leading-[52px] text-on-surface">{view.name}</h1>
         <p className="mt-2 font-body text-[15px] text-on-surface-variant">
-          {view.status === "completed" ? "Completed" : `Currently in ${stageLabel(view.stage)}`} · {view.progress}% done
+          {view.status === "completed" ? "Completed" : `Currently in ${stageName}`} · {view.progress}% done
           {date(view.dueAt) ? ` · target ${date(view.dueAt)}` : ""}
         </p>
       </header>
@@ -52,7 +52,7 @@ async function Tracking({ params }: { params: PageProps<"/track/[token]">["param
           <div className="h-full rounded-full bg-sage-green" style={{ width: `${view.progress}%` }} />
         </div>
         <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {STAGES.map((s, i) => {
+          {view.stages.map((s, i) => {
             const state = i < current || view.status === "completed" ? "done" : i === current ? "now" : "next";
             return (
               <li
@@ -61,7 +61,7 @@ async function Tracking({ params }: { params: PageProps<"/track/[token]">["param
                   state === "now" ? "border-ink bg-soft-lavender" : state === "done" ? "border-outline-variant bg-sage-green/60" : "border-outline-variant text-on-surface-variant"
                 }`}
               >
-                <span className="font-label text-[11px] uppercase tracking-[0.08em]">{i + 1}</span> {s.label}
+                <span className="font-label text-[11px] uppercase tracking-[0.08em]">{i + 1}</span> {s.name}
                 {state === "done" && " ✓"}
               </li>
             );
