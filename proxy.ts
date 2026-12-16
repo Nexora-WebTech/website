@@ -1,6 +1,8 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
+import { hostRedirect } from "@/lib/routing/portal-host";
+
 // Only /admin is behind the Orchard login, and the edge decides that from the
 // raw URL. Server Actions run on whatever path they're POSTed to (fetch with a
 // Next-Action header, or a plain no-JS form POST), and Next.js forwards an
@@ -60,6 +62,17 @@ const withClerk = clerkMiddleware(async (auth, request) => {
 const clerkConfigured = Boolean(process.env.CLERK_SECRET_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  // The portal has its own host when PORTAL_ORIGIN is set; send each request
+  // to the right one before anything else runs.
+  const moved = hostRedirect(
+    request.method,
+    request.headers.get("x-forwarded-host")?.split(",")[0].trim() ?? request.headers.get("host"),
+    rawPath(request.url),
+    request.nextUrl.search,
+  );
+  if (moved?.status === 404) return new NextResponse("Not found", { status: 404 });
+  if (moved) return NextResponse.redirect(moved.location, moved.status);
+
   if (clerkConfigured) return withClerk(request, event);
   const response = enforceRequestBoundary(request);
   if (response.status === 403) return response;

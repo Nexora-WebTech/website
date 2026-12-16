@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { clerkConfigured } from "@/lib/auth/portal";
+import { portalUrl } from "@/lib/routing/portal-host";
 import { getClient } from "@/lib/data-access/admin";
 
 import { grantPortalAccess, revokePortalAccess } from "../../actions";
@@ -39,7 +40,7 @@ async function Client({ params }: { params: PageProps<"/admin/clients/[id]">["pa
           {client.clerkUserId ? (
             <>
               <p className="mb-3 font-body text-[14px]">
-                <Pill>Has access</Pill> They sign in at <code>/portal</code> with {client.email ?? "their email"} and a one-time code.
+                <Pill>Has access</Pill> They sign in at <code>{portalUrl()}</code> with {client.email ?? "their email"} and a one-time code.
               </p>
               <form action={revokePortalAccess}>
                 <input type="hidden" name="clientId" value={client.id} />
@@ -52,7 +53,7 @@ async function Client({ params }: { params: PageProps<"/admin/clients/[id]">["pa
             <form action={grantPortalAccess} className="grid gap-3">
               <input type="hidden" name="clientId" value={client.id} />
               <p className="font-body text-[13px] text-on-surface-variant">
-                Creates the client&apos;s login in Clerk. They then sign in at <code>/portal</code> with this email and a one-time code, and only ever see their own projects.
+                Creates the client&apos;s login in Clerk. They then sign in at <code>{portalUrl()}</code> with this email and a one-time code, and only ever see their own projects.
               </p>
               <label className={labelClass}>Login email<input name="email" type="email" required maxLength={320} defaultValue={client.email ?? ""} className={inputClass} /></label>
               <div><button className={buttonClass}>Give portal access</button></div>
