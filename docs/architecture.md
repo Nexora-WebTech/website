@@ -57,9 +57,10 @@ import database, secrets, or authorization modules.
    link from the project page. It shows stage, progress and updates marked
    for the client, never money, contact details or internal notes.
 3. `/portal` calls Clerk's server-side `auth.protect()` in the page itself.
-   Signed-out visitors are redirected to Clerk before any portal content is
-   rendered. `proxy.ts` initializes Clerk's session handling but is not the
-   authoritative authorization boundary.
+   That page check is the authoritative boundary. `proxy.ts` also calls
+   `auth.protect()` for `/portal` paths, so signed-out visitors get a 307 to
+   Clerk instead of a streamed 200 with a client-side redirect. With Cache
+   Components, a redirect from the page can only happen after the shell is sent.
 4. Every Server Action and Route Handler performs its own authorization check.
    A protected page layout is not sufficient authorization for a mutation.
 5. All untrusted input is validated with Zod before it reaches PostgreSQL.

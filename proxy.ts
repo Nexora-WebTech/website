@@ -28,10 +28,28 @@ function enforceRequestBoundary(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Clerk verifies and refreshes the session for every request. Authorization is
-// still enforced at the resource itself (for example, in /portal/page.tsx), so
-// a proxy bypass cannot expose protected data.
-export default clerkMiddleware((_auth, request) => enforceRequestBoundary(request));
+// Signed-out visitors to /portal get a real HTTP redirect to Clerk from here.
+// With Cache Components, a page-level redirect runs after the shell has been
+// sent with a 200, so it can only redirect on the client. This is a UX check,
+// not the security boundary: /portal/page.tsx still calls auth.protect(), so a
+// path that slips past this match cannot expose portal data.
+const PORTAL_PATH = /^\/portal(?:\/|$)/i;
+
+function isPortalPath(pathname: string) {
+  try {
+    return PORTAL_PATH.test(decodeURIComponent(pathname));
+  } catch {
+    return PORTAL_PATH.test(pathname);
+  }
+}
+
+// Clerk verifies and refreshes the session for every request.
+export default clerkMiddleware(async (auth, request) => {
+  const response = enforceRequestBoundary(request);
+  if (response.status === 403) return response;
+  if (isPortalPath(request.nextUrl.pathname)) await auth.protect();
+  return response;
+});
 
 function rawPath(url: string) {
   // Everything between the host and the query/fragment, exactly as sent.
