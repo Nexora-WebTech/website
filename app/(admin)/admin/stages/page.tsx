@@ -38,10 +38,10 @@ async function Stages() {
                   <button className={ghostButtonClass}>Save</button>
                 </form>
                 <div className="mt-2 flex flex-wrap items-center gap-2 font-body text-[13px] text-on-surface-variant">
-                  <span>{s.projectCount} project{s.projectCount === 1 ? "" : "s"} here</span>
+                  <span>{s.projectCount} project{s.projectCount === 1 ? "" : "s"} here · {s.taskCount} task{s.taskCount === 1 ? "" : "s"}</span>
                   <form action={moveStage}><input type="hidden" name="stageId" value={s.id} /><input type="hidden" name="direction" value="up" /><button className={ghostButtonClass} disabled={i === 0}>↑</button></form>
                   <form action={moveStage}><input type="hidden" name="stageId" value={s.id} /><input type="hidden" name="direction" value="down" /><button className={ghostButtonClass} disabled={i === stages.length - 1}>↓</button></form>
-                  {s.projectCount === 0 && (
+                  {s.projectCount === 0 && s.taskCount === 0 && (
                     <form action={deleteStage}><input type="hidden" name="stageId" value={s.id} /><button className={ghostButtonClass}>Delete</button></form>
                   )}
                 </div>

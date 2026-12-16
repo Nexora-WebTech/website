@@ -212,6 +212,7 @@ export async function listStages() {
       description: projectStages.description,
       position: projectStages.position,
       projectCount: sql<number>`(select count(*)::int from ${projects} where ${projects.stageId} = ${projectStages.id})`,
+      taskCount: sql<number>`(select count(*)::int from ${projectTasks} where ${projectTasks.stageId} = ${projectStages.id})`,
     })
     .from(projectStages)
     .orderBy(asc(projectStages.position), asc(projectStages.createdAt));

@@ -259,6 +259,9 @@ export async function deleteStage(form: FormData) {
   const db = getDatabase();
   const [inUse] = await db.select({ id: projects.id }).from(projects).where(eq(projects.stageId, stageId)).limit(1);
   if (inUse) throw new Error("Move the projects in this stage to another stage first.");
+  // Tasks cascade with their stage, so never delete a stage that still has checklist items.
+  const [hasTasks] = await db.select({ id: projectTasks.id }).from(projectTasks).where(eq(projectTasks.stageId, stageId)).limit(1);
+  if (hasTasks) throw new Error("Remove this stage's tasks from its projects first.");
   await db.delete(projectStages).where(eq(projectStages.id, stageId));
   await audit("stage.deleted", "stage", stageId);
   revalidatePath("/admin", "layout");
