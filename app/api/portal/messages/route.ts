@@ -11,9 +11,9 @@ const input = z.object({ projectId: z.string().uuid(), body: z.string().trim().m
 export async function POST(request: Request) {
   if (!clerkConfigured()) return new Response("Not found", { status: 404 });
 
-  // Same-origin only: the session cookie alone must not be enough.
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) return new Response("Forbidden", { status: 403 });
+  // Same-origin only: the session cookie alone must not be enough. Compare
+  // hosts, not full origins: behind the TLS proxy the app sees plain http.
+  if (!sameOriginHost(request)) return new Response("Forbidden", { status: 403 });
 
   const { userId } = await auth();
   if (!userId) return new Response("Unauthorized", { status: 401 });
@@ -32,4 +32,16 @@ export async function POST(request: Request) {
 
   const message = await addClientMessage(parsed.projectId, parsed.body);
   return Response.json({ id: message.id });
+}
+
+function sameOriginHost(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" || url.hostname === "localhost" ? url.host === host.split(",")[0].trim() : false;
+  } catch {
+    return false;
+  }
 }
