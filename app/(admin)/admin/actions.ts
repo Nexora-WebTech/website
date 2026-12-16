@@ -1,13 +1,15 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getDatabase } from "@/lib/db/client";
-import { auditEvents, clients, enquiries, expenses, payments, projectUpdates, projects } from "@/lib/db/schema";
+import { auditEvents, clients, enquiries, expenses, payments, portalMessages, projectFiles, projectStages, projectTasks, projectUpdates, projects } from "@/lib/db/schema";
+import { clerkConfigured } from "@/lib/auth/portal";
+import { createPortalUser, deletePortalUser } from "@/lib/integrations/clerk";
 
 // Every action re-checks access: a protected page doesn't protect the
 // actions it renders (see docs/architecture.md, Security rules).
@@ -19,7 +21,6 @@ const id = z.string().uuid();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal("")).transform((v) => (v === "" ? null : v)).optional();
 const money = z.string().trim().regex(/^\d{1,10}(\.\d{1,2})?$/, "Use a number like 15000 or 15000.50");
 const currency = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/).default("USD");
-const stage = z.enum(["discovery", "design", "development", "review", "launch", "support"]);
 const status = z.enum(["planned", "active", "paused", "completed", "cancelled"]);
 
 function fields(form: FormData) {
@@ -47,6 +48,7 @@ export async function createProject(form: FormData) {
     .parse(fields(form));
 
   const db = getDatabase();
+  const [firstStage] = await db.select({ id: projectStages.id }).from(projectStages).orderBy(asc(projectStages.position)).limit(1);
   const projectId = await db.transaction(async (tx) => {
     const [client] = await tx
       .insert(clients)
@@ -58,13 +60,14 @@ export async function createProject(form: FormData) {
         name: input.name,
         clientId: client.id,
         status: "active",
+        stageId: firstStage?.id ?? null,
         quotedAmount: input.quotedAmount ?? null,
         currency: input.currency,
         startedAt: input.startedAt ?? null,
         dueAt: input.dueAt ?? null,
       })
       .returning({ id: projects.id });
-    await tx.insert(projectUpdates).values({ projectId: project.id, title: "Project started", stage: "discovery" });
+    await tx.insert(projectUpdates).values({ projectId: project.id, title: "Project started", stageId: firstStage?.id ?? null });
     return project.id;
   });
   await audit("project.created", "project", projectId, input.name);
@@ -75,23 +78,21 @@ export async function createProject(form: FormData) {
 export async function updateProgress(form: FormData) {
   await requireAdmin();
   const input = z
-    .object({ projectId: id, stage, status, progress: z.coerce.number().int().min(0).max(100), dueAt: day })
+    .object({ projectId: id, stageId: id, status, progress: z.coerce.number().int().min(0).max(100), dueAt: day })
     .parse(fields(form));
   const db = getDatabase();
-  const [before] = await db.select({ stage: projects.stage }).from(projects).where(eq(projects.id, input.projectId));
+  const [before] = await db.select({ stageId: projects.stageId }).from(projects).where(eq(projects.id, input.projectId));
   if (!before) throw new Error("Project not found");
+  const [stage] = await db.select({ name: projectStages.name }).from(projectStages).where(eq(projectStages.id, input.stageId));
+  if (!stage) throw new Error("Stage not found");
   await db
     .update(projects)
-    .set({ stage: input.stage, status: input.status, progress: input.progress, dueAt: input.dueAt ?? null })
+    .set({ stageId: input.stageId, status: input.status, progress: input.progress, dueAt: input.dueAt ?? null })
     .where(eq(projects.id, input.projectId));
-  if (before.stage !== input.stage) {
-    await db.insert(projectUpdates).values({
-      projectId: input.projectId,
-      title: `Moved to ${input.stage[0].toUpperCase()}${input.stage.slice(1)}`,
-      stage: input.stage,
-    });
+  if (before.stageId !== input.stageId) {
+    await db.insert(projectUpdates).values({ projectId: input.projectId, title: `Moved to ${stage.name}`, stageId: input.stageId });
   }
-  await audit("project.progress", "project", input.projectId, `${input.status}/${input.stage}/${input.progress}%`);
+  await audit("project.progress", "project", input.projectId, `${input.status}/${stage.name}/${input.progress}%`);
   revalidatePath(`/admin/projects/${input.projectId}`);
   revalidatePath("/admin");
 }
@@ -107,13 +108,13 @@ export async function postUpdate(form: FormData) {
     })
     .parse(fields(form));
   const db = getDatabase();
-  const [project] = await db.select({ stage: projects.stage }).from(projects).where(eq(projects.id, input.projectId));
+  const [project] = await db.select({ stageId: projects.stageId }).from(projects).where(eq(projects.id, input.projectId));
   if (!project) throw new Error("Project not found");
   await db.insert(projectUpdates).values({
     projectId: input.projectId,
     title: input.title,
     body: input.body ?? null,
-    stage: project.stage,
+    stageId: project.stageId,
     visibleToClient: input.visibleToClient,
   });
   revalidatePath(`/admin/projects/${input.projectId}`);
@@ -123,9 +124,18 @@ export async function postUpdate(form: FormData) {
 export async function recordPayment(form: FormData) {
   await requireAdmin();
   const input = z
-    .object({ projectId: id, amount: money, currency, provider: text(40).min(1).default("manual"), reference: optional(190), paidAt: day })
+    .object({
+      projectId: id,
+      amount: money,
+      currency,
+      provider: text(40).min(1).default("manual"),
+      reference: optional(190),
+      description: optional(200),
+      status: z.enum(["paid", "pending"]).default("paid"),
+      paidAt: day,
+    })
     .parse(fields(form));
-  const paidAt = input.paidAt ? new Date(`${input.paidAt}T12:00:00Z`) : new Date();
+  const paidAt = input.status === "paid" ? (input.paidAt ? new Date(`${input.paidAt}T12:00:00Z`) : new Date()) : null;
   const [row] = await getDatabase()
     .insert(payments)
     .values({
@@ -134,7 +144,8 @@ export async function recordPayment(form: FormData) {
       currency: input.currency,
       provider: input.provider,
       providerReference: input.reference ?? null,
-      status: "paid",
+      description: input.description ?? null,
+      status: input.status,
       paidAt,
     })
     .returning({ id: payments.id });
@@ -190,4 +201,161 @@ export async function setEnquiryStatus(form: FormData) {
   await audit("enquiry.status", "enquiry", input.enquiryId, input.status);
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
+}
+
+export async function markPaymentPaid(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ paymentId: id, projectId: id }).parse(fields(form));
+  await getDatabase()
+    .update(payments)
+    .set({ status: "paid", paidAt: new Date() })
+    .where(and(eq(payments.id, input.paymentId), eq(payments.projectId, input.projectId), eq(payments.status, "pending")));
+  await audit("payment.paid", "payment", input.paymentId);
+  revalidatePath(`/admin/projects/${input.projectId}`);
+  revalidatePath("/admin");
+}
+
+// ---- Pipeline stages (/admin/stages) ----
+
+export async function createStage(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ name: text(80).min(1, "Name the stage"), description: optional(1000) }).parse(fields(form));
+  const db = getDatabase();
+  const [{ next }] = await db.select({ next: sql<number>`coalesce(max(${projectStages.position}), 0) + 1` }).from(projectStages);
+  const [row] = await db.insert(projectStages).values({ name: input.name, description: input.description ?? null, position: next }).returning({ id: projectStages.id });
+  await audit("stage.created", "stage", row.id, input.name);
+  revalidatePath("/admin/stages");
+}
+
+export async function updateStage(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ stageId: id, name: text(80).min(1), description: optional(1000) }).parse(fields(form));
+  await getDatabase().update(projectStages).set({ name: input.name, description: input.description ?? null }).where(eq(projectStages.id, input.stageId));
+  await audit("stage.updated", "stage", input.stageId, input.name);
+  revalidatePath("/admin", "layout");
+}
+
+export async function moveStage(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ stageId: id, direction: z.enum(["up", "down"]) }).parse(fields(form));
+  const db = getDatabase();
+  await db.transaction(async (tx) => {
+    const stages = await tx.select({ id: projectStages.id }).from(projectStages).orderBy(asc(projectStages.position), asc(projectStages.createdAt));
+    const i = stages.findIndex((s) => s.id === input.stageId);
+    const j = input.direction === "up" ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= stages.length) return;
+    [stages[i], stages[j]] = [stages[j], stages[i]];
+    // Renumber everything so positions stay 1..n with no ties.
+    for (const [index, stage] of stages.entries()) {
+      await tx.update(projectStages).set({ position: index + 1 }).where(eq(projectStages.id, stage.id));
+    }
+  });
+  revalidatePath("/admin", "layout");
+}
+
+export async function deleteStage(form: FormData) {
+  await requireAdmin();
+  const { stageId } = z.object({ stageId: id }).parse(fields(form));
+  const db = getDatabase();
+  const [inUse] = await db.select({ id: projects.id }).from(projects).where(eq(projects.stageId, stageId)).limit(1);
+  if (inUse) throw new Error("Move the projects in this stage to another stage first.");
+  // Tasks cascade with their stage, so never delete a stage that still has checklist items.
+  const [hasTasks] = await db.select({ id: projectTasks.id }).from(projectTasks).where(eq(projectTasks.stageId, stageId)).limit(1);
+  if (hasTasks) throw new Error("Remove this stage's tasks from its projects first.");
+  await db.delete(projectStages).where(eq(projectStages.id, stageId));
+  await audit("stage.deleted", "stage", stageId);
+  revalidatePath("/admin", "layout");
+}
+
+// ---- Per-project portal content ----
+
+export async function addTask(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ projectId: id, stageId: id, label: text(200).min(1, "Describe the task") }).parse(fields(form));
+  const db = getDatabase();
+  const [{ next }] = await db
+    .select({ next: sql<number>`coalesce(max(${projectTasks.position}), 0) + 1` })
+    .from(projectTasks)
+    .where(and(eq(projectTasks.projectId, input.projectId), eq(projectTasks.stageId, input.stageId)));
+  await db.insert(projectTasks).values({ projectId: input.projectId, stageId: input.stageId, label: input.label, position: next });
+  revalidatePath(`/admin/projects/${input.projectId}`);
+}
+
+export async function toggleTask(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ projectId: id, taskId: id }).parse(fields(form));
+  await getDatabase()
+    .update(projectTasks)
+    .set({ done: sql`not ${projectTasks.done}` })
+    .where(and(eq(projectTasks.id, input.taskId), eq(projectTasks.projectId, input.projectId)));
+  revalidatePath(`/admin/projects/${input.projectId}`);
+}
+
+export async function deleteTask(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ projectId: id, taskId: id }).parse(fields(form));
+  await getDatabase().delete(projectTasks).where(and(eq(projectTasks.id, input.taskId), eq(projectTasks.projectId, input.projectId)));
+  revalidatePath(`/admin/projects/${input.projectId}`);
+}
+
+export async function addFile(form: FormData) {
+  await requireAdmin();
+  const input = z
+    .object({
+      projectId: id,
+      kind: text(60).min(1),
+      title: text(200).min(1, "Name the file"),
+      // Only https links: the portal renders these as clickable links.
+      url: z.string().trim().max(2000).url().refine((u) => u.startsWith("https://"), "Use an https:// link"),
+    })
+    .parse(fields(form));
+  await getDatabase().insert(projectFiles).values(input);
+  revalidatePath(`/admin/projects/${input.projectId}`);
+}
+
+export async function deleteFile(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ projectId: id, fileId: id }).parse(fields(form));
+  await getDatabase().delete(projectFiles).where(and(eq(projectFiles.id, input.fileId), eq(projectFiles.projectId, input.projectId)));
+  revalidatePath(`/admin/projects/${input.projectId}`);
+}
+
+export async function replyToClient(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ projectId: id, body: text(4000).min(1, "Write a reply") }).parse(fields(form));
+  await getDatabase().insert(portalMessages).values({ projectId: input.projectId, fromClient: false, body: input.body });
+  revalidatePath(`/admin/projects/${input.projectId}`);
+}
+
+// ---- Client portal access (Clerk) ----
+
+export async function grantPortalAccess(form: FormData) {
+  await requireAdmin();
+  if (!clerkConfigured()) throw new Error("Clerk isn't configured on this deployment.");
+  const input = z.object({ clientId: id, email: z.string().trim().toLowerCase().email().max(320) }).parse(fields(form));
+  const db = getDatabase();
+  const [client] = await db.select().from(clients).where(eq(clients.id, input.clientId));
+  if (!client) throw new Error("Client not found");
+  if (client.clerkUserId) throw new Error("This client already has portal access.");
+  const clerkUserId = await createPortalUser({ email: input.email, name: client.name, clientId: client.id });
+  const [taken] = await db.select({ id: clients.id }).from(clients).where(eq(clients.clerkUserId, clerkUserId));
+  if (taken) throw new Error("That Clerk user is already linked to another client.");
+  await db.update(clients).set({ clerkUserId, email: client.email ?? input.email }).where(eq(clients.id, client.id));
+  await audit("portal.granted", "client", client.id, input.email);
+  revalidatePath(`/admin/clients/${client.id}`);
+  revalidatePath("/admin/clients");
+}
+
+export async function revokePortalAccess(form: FormData) {
+  await requireAdmin();
+  const { clientId } = z.object({ clientId: id }).parse(fields(form));
+  const db = getDatabase();
+  const [client] = await db.select({ clerkUserId: clients.clerkUserId }).from(clients).where(eq(clients.id, clientId));
+  if (!client?.clerkUserId) return;
+  // Unlink first: even if the Clerk call fails, the portal stops serving data.
+  await db.update(clients).set({ clerkUserId: null }).where(eq(clients.id, clientId));
+  if (clerkConfigured()) await deletePortalUser(client.clerkUserId);
+  await audit("portal.revoked", "client", clientId);
+  revalidatePath(`/admin/clients/${clientId}`);
+  revalidatePath("/admin/clients");
 }

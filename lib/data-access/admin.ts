@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 
 import { getDatabase } from "@/lib/db/client";
-import { clients, enquiries, expenses, payments, projectUpdates, projects } from "@/lib/db/schema";
+import { clients, enquiries, expenses, payments, portalMessages, projectFiles, projectStages, projectTasks, projectUpdates, projects } from "@/lib/db/schema";
 
 export const DEFAULT_CURRENCY = "USD";
 
@@ -20,7 +20,7 @@ export async function getOverview(month?: string) {
   const db = getDatabase();
   const { start, end, startDay, endDay, key } = monthBounds(month);
 
-  const [[clientCount], [activeCount], [newEnquiries], revenueRows, expenseRows, projectRows, recentUpdates] =
+  const [[clientCount], [activeCount], [newEnquiries], revenueRows, expenseRows, projectRows, recentUpdates, stages] =
     await Promise.all([
       db.select({ n: count() }).from(clients),
       db.select({ n: count() }).from(projects).where(eq(projects.status, "active")),
@@ -41,7 +41,8 @@ export async function getOverview(month?: string) {
           id: projects.id,
           name: projects.name,
           status: projects.status,
-          stage: projects.stage,
+          stageId: projects.stageId,
+          stageName: projectStages.name,
           progress: projects.progress,
           dueAt: projects.dueAt,
           quotedAmount: projects.quotedAmount,
@@ -51,6 +52,7 @@ export async function getOverview(month?: string) {
         })
         .from(projects)
         .leftJoin(clients, eq(projects.clientId, clients.id))
+        .leftJoin(projectStages, eq(projects.stageId, projectStages.id))
         .orderBy(desc(projects.updatedAt)),
       db
         .select({
@@ -64,6 +66,7 @@ export async function getOverview(month?: string) {
         .innerJoin(projects, eq(projectUpdates.projectId, projects.id))
         .orderBy(desc(projectUpdates.createdAt))
         .limit(6),
+      listStages(),
     ]);
 
   // Profit per currency for the month: paid revenue minus expenses.
@@ -83,6 +86,7 @@ export async function getOverview(month?: string) {
     money,
     projects: projectRows,
     recentUpdates,
+    stages,
   };
 }
 
@@ -95,6 +99,7 @@ export async function listClients() {
       company: clients.company,
       email: clients.email,
       phone: clients.phone,
+      clerkUserId: clients.clerkUserId,
       projectCount: sql<number>`count(${projects.id})::int`,
     })
     .from(clients)
@@ -112,12 +117,16 @@ export async function getProject(id: string) {
     .where(eq(projects.id, id))
     .limit(1);
   if (!project) return null;
-  const [updates, projectPayments, projectExpenses] = await Promise.all([
+  const [updates, projectPayments, projectExpenses, stages, tasks, files, messages] = await Promise.all([
     db.select().from(projectUpdates).where(eq(projectUpdates.projectId, id)).orderBy(desc(projectUpdates.createdAt)),
     db.select().from(payments).where(eq(payments.projectId, id)).orderBy(desc(payments.createdAt)),
     db.select().from(expenses).where(eq(expenses.projectId, id)).orderBy(desc(expenses.incurredOn)),
+    listStages(),
+    db.select().from(projectTasks).where(eq(projectTasks.projectId, id)).orderBy(asc(projectTasks.position), asc(projectTasks.createdAt)),
+    db.select().from(projectFiles).where(eq(projectFiles.projectId, id)).orderBy(desc(projectFiles.createdAt)),
+    db.select().from(portalMessages).where(eq(portalMessages.projectId, id)).orderBy(asc(portalMessages.createdAt)),
   ]);
-  return { ...project, updates, payments: projectPayments, expenses: projectExpenses };
+  return { ...project, updates, payments: projectPayments, expenses: projectExpenses, stages, tasks, files, messages };
 }
 
 export async function listExpenses(month?: string) {
@@ -153,7 +162,7 @@ export async function getTrackingView(token: string) {
       id: projects.id,
       name: projects.name,
       status: projects.status,
-      stage: projects.stage,
+      stageId: projects.stageId,
       progress: projects.progress,
       startedAt: projects.startedAt,
       dueAt: projects.dueAt,
@@ -165,13 +174,14 @@ export async function getTrackingView(token: string) {
     .limit(1);
   if (!row) return null;
   const updates = await db
-    .select({ id: projectUpdates.id, title: projectUpdates.title, body: projectUpdates.body, stage: projectUpdates.stage, createdAt: projectUpdates.createdAt })
+    .select({ id: projectUpdates.id, title: projectUpdates.title, body: projectUpdates.body, stageId: projectUpdates.stageId, createdAt: projectUpdates.createdAt })
     .from(projectUpdates)
     .where(and(eq(projectUpdates.projectId, row.id), eq(projectUpdates.visibleToClient, true)))
     .orderBy(desc(projectUpdates.createdAt));
+  const stages = await listStages();
   const { id: _id, ...publicRow } = row;
   void _id;
-  return { ...publicRow, updates };
+  return { ...publicRow, updates, stages };
 }
 
 export async function listEnquiries() {
@@ -190,4 +200,33 @@ export async function listEnquiries() {
     .from(enquiries)
     .orderBy(desc(enquiries.createdAt))
     .limit(200);
+}
+
+/** The editable pipeline, in order, with how many projects sit in each stage. */
+export async function listStages() {
+  const db = getDatabase();
+  return db
+    .select({
+      id: projectStages.id,
+      name: projectStages.name,
+      description: projectStages.description,
+      position: projectStages.position,
+      projectCount: sql<number>`(select count(*)::int from ${projects} where ${projects.stageId} = ${projectStages.id})`,
+      taskCount: sql<number>`(select count(*)::int from ${projectTasks} where ${projectTasks.stageId} = ${projectStages.id})`,
+    })
+    .from(projectStages)
+    .orderBy(asc(projectStages.position), asc(projectStages.createdAt));
+}
+
+export async function getClient(id: string) {
+  const db = getDatabase();
+  const [client] = await db.select().from(clients).where(eq(clients.id, id)).limit(1);
+  if (!client) return null;
+  const clientProjects = await db
+    .select({ id: projects.id, name: projects.name, status: projects.status, stageName: projectStages.name, progress: projects.progress })
+    .from(projects)
+    .leftJoin(projectStages, eq(projects.stageId, projectStages.id))
+    .where(eq(projects.clientId, id))
+    .orderBy(desc(projects.updatedAt));
+  return { client, projects: clientProjects };
 }

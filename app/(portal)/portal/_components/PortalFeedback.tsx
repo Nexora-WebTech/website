@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-interface NoteMessage {
+export interface NoteMessage {
   id: string;
   author: string;
   time: string;
@@ -10,35 +10,44 @@ interface NoteMessage {
   isClient: boolean;
 }
 
-const INITIAL_NOTES: NoteMessage[] = [
-  {
-    id: "note-1",
-    author: "Nexora Studio Team",
-    time: "Today",
-    body: "Cart drawer and glaze variant selector are live on staging. Let us know how the mobile spacing feels.",
-    isClient: false,
-  },
-];
-
-export function PortalFeedback() {
-  const [notes, setNotes] = useState<NoteMessage[]>(INITIAL_NOTES);
+export function PortalFeedback({
+  projectId,
+  clientName,
+  initialNotes,
+}: {
+  projectId: string;
+  clientName: string;
+  initialNotes: NoteMessage[];
+}) {
+  const [notes, setNotes] = useState<NoteMessage[]>(initialNotes);
   const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = draft.trim();
-    if (!trimmed) return;
-    setNotes((prev) => [
-      ...prev,
-      {
-        id: `note-${Date.now()}`,
-        author: "Maya Lin (Client)",
-        time: "Just now",
-        body: trimmed,
-        isClient: true,
-      },
-    ]);
-    setDraft("");
+    if (!trimmed || sending) return;
+    setSending(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/portal/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ projectId, body: trimmed }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const saved = (await res.json()) as { id: string };
+      setNotes((prev) => [
+        ...prev,
+        { id: saved.id, author: `${clientName} (Client)`, time: "Just now", body: trimmed, isClient: true },
+      ]);
+      setDraft("");
+    } catch {
+      setError("Couldn't send your note. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -99,8 +108,14 @@ export function PortalFeedback() {
           placeholder="Share feedback on the latest milestone..."
           className="rounded-[16px] border border-outline-variant bg-surface text-on-surface font-body text-[14px] leading-5 px-3 py-2 focus:outline-none focus:border-ink"
         />
+        {error && (
+          <p role="alert" className="font-body text-[14px] leading-5 text-on-surface-variant">
+            {error}
+          </p>
+        )}
         <button
           type="submit"
+          disabled={sending}
           className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5"
         >
           <span>Post Note to Team</span>

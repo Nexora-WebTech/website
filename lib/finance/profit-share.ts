@@ -19,20 +19,6 @@ export function splitProfit(profit: number) {
   }));
 }
 
-export const STAGES = [
-  { id: "discovery", label: "Discovery" },
-  { id: "design", label: "Design" },
-  { id: "development", label: "Development" },
-  { id: "review", label: "Review" },
-  { id: "launch", label: "Launch" },
-  { id: "support", label: "Support" },
-] as const;
-
-export type StageId = (typeof STAGES)[number]["id"];
-
-export const stageLabel = (id: string | null | undefined) =>
-  STAGES.find((s) => s.id === id)?.label ?? "—";
-
 export function formatMoney(amount: number | string | null | undefined, currency = "USD") {
   const value = Number(amount ?? 0);
   try {

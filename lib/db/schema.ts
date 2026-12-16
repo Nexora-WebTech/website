@@ -29,16 +29,6 @@ export const projectStatus = pgEnum("project_status", [
   "cancelled",
 ]);
 
-// Where a client's work is. The client tracking page shows these in order.
-export const projectStage = pgEnum("project_stage", [
-  "discovery",
-  "design",
-  "development",
-  "review",
-  "launch",
-  "support",
-]);
-
 export const paymentStatus = pgEnum("payment_status", [
   "pending",
   "paid",
@@ -109,9 +99,29 @@ export const clients = pgTable(
     phone: varchar("phone", { length: 40 }),
     company: varchar("company", { length: 160 }),
     notes: text("notes"),
+    // Set when staff give the client portal access: their Clerk user.
+    clerkUserId: varchar("clerk_user_id", { length: 64 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [index("clients_created_at_idx").on(table.createdAt)],
+  (table) => [
+    index("clients_created_at_idx").on(table.createdAt),
+    uniqueIndex("clients_clerk_user_uidx").on(table.clerkUserId),
+  ],
+);
+
+// The pipeline every project moves through, edited in /admin/stages.
+export const projectStages = pgTable(
+  "project_stages",
+  {
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    name: varchar("name", { length: 80 }).notNull(),
+    description: text("description"),
+    position: integer("position").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("project_stages_position_idx").on(table.position)],
 );
 
 export const projects = pgTable(
@@ -132,7 +142,7 @@ export const projects = pgTable(
     status: projectStatus("status")
       .default("planned")
       .notNull(),
-    stage: projectStage("stage").default("discovery").notNull(),
+    stageId: varchar("stage_id", { length: 36 }).references(() => projectStages.id, { onDelete: "restrict" }),
     progress: integer("progress").default(0).notNull(),
     // Unguessable id for the client's read-only tracking page (/track/<token>).
     trackingToken: varchar("tracking_token", { length: 64 })
@@ -167,12 +177,68 @@ export const projectUpdates = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     title: varchar("title", { length: 200 }).notNull(),
     body: text("body"),
-    stage: projectStage("stage"),
+    stageId: varchar("stage_id", { length: 36 }).references(() => projectStages.id, { onDelete: "set null" }),
     // Internal notes stay off the client's tracking page.
     visibleToClient: boolean("visible_to_client").default(true).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("project_updates_project_idx").on(table.projectId, table.createdAt)],
+);
+
+// Checklist items per project and stage, shown in the client portal.
+export const projectTasks = pgTable(
+  "project_tasks",
+  {
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    projectId: varchar("project_id", { length: 36 })
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    stageId: varchar("stage_id", { length: 36 })
+      .notNull()
+      .references(() => projectStages.id, { onDelete: "cascade" }),
+    label: varchar("label", { length: 200 }).notNull(),
+    done: boolean("done").default(false).notNull(),
+    position: integer("position").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("project_tasks_project_idx").on(table.projectId, table.stageId)],
+);
+
+// Approved designs and delivered files shared with the client (links).
+export const projectFiles = pgTable(
+  "project_files",
+  {
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    projectId: varchar("project_id", { length: 36 })
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 60 }).notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    url: varchar("url", { length: 2000 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("project_files_project_idx").on(table.projectId)],
+);
+
+// Feedback thread between the client (portal) and the team (admin).
+export const portalMessages = pgTable(
+  "portal_messages",
+  {
+    id: varchar("id", { length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    projectId: varchar("project_id", { length: 36 })
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    fromClient: boolean("from_client").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("portal_messages_project_idx").on(table.projectId, table.createdAt)],
 );
 
 export const expenses = pgTable(
@@ -212,6 +278,7 @@ export const payments = pgTable(
     amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
     currency: char("currency", { length: 3 }).notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
+    description: varchar("description", { length: 200 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
