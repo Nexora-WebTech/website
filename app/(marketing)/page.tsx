@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChatCta } from "./_components/ChatCta";
 import { HeroArtwork } from "./_components/HeroArtwork";
@@ -23,7 +24,7 @@ interface ServiceCardItem {
   title: string;
   description: string;
   tags: string[];
-  startingPrice: string;
+  linkLabel: string;
   ariaLabel: string;
   surfaceClass: string;
   textClass: string;
@@ -35,9 +36,9 @@ const SERVICES: ServiceCardItem[] = [
     eyebrow: "01 / Website Development",
     title: "Website Development",
     description:
-      "Responsive, professional websites designed to represent businesses and their goals with clarity and speed.",
+        "Responsive, professional websites designed to represent businesses and their goals with clarity and speed.",
     tags: ["Business websites", "Landing pages", "Portfolios"],
-    startingPrice: "From $49 · Explore service",
+    linkLabel: "View pricing",
     ariaLabel: "Explore Website Development pricing",
     surfaceClass: "bg-soft-lavender text-on-soft-lavender",
     textClass: "text-on-soft-lavender",
@@ -47,9 +48,9 @@ const SERVICES: ServiceCardItem[] = [
     eyebrow: "02 / Web Applications",
     title: "Web Application Development",
     description:
-      "Interactive web-based software engineered with custom features, role-based dashboards, and clean data handling.",
-    tags: ["Dashboards", "Client portals", "Custom platforms"],
-    startingPrice: "From $149 · Explore service",
+        "Interactive web-based software engineered with custom features, workflows, and reliable performance.",
+    tags: ["Dashboards", "Client portals", "Custom tools"],
+    linkLabel: "View pricing",
     ariaLabel: "Explore Web Application Development pricing",
     surfaceClass: "bg-powder-blue text-on-powder-blue",
     textClass: "text-on-powder-blue",
@@ -59,457 +60,311 @@ const SERVICES: ServiceCardItem[] = [
     eyebrow: "03 / UI/UX Design",
     title: "UI/UX Design",
     description:
-      "Thoughtful user interfaces and user experiences that make digital products intuitive, accessible, and distinct.",
-    tags: ["Wireframes", "Prototypes", "Design systems"],
-    startingPrice: "From $29 · Explore service",
+        "User-focused interfaces, wireframes, and visual systems that make digital products intuitive to use.",
+    tags: ["Wireframes", "Design systems", "Prototypes"],
+    linkLabel: "View pricing",
     ariaLabel: "Explore UI/UX Design pricing",
     surfaceClass: "bg-soft-peach text-on-soft-peach",
     textClass: "text-on-soft-peach",
     icon: <DrawIcon className="w-5 h-5 text-on-surface" />,
   },
   {
-    eyebrow: "04 / E-commerce",
-    title: "E-commerce Development",
+    eyebrow: "04 / E-Commerce",
+    title: "E-Commerce Solutions",
     description:
-      "Online stores that help businesses present products beautifully, manage inventory, and convert orders smoothly.",
-    tags: ["Product catalogues", "Shopping carts", "Checkout"],
-    startingPrice: "From $99 · Explore service",
-    ariaLabel: "Explore E-commerce Development pricing",
+        "Online storefronts built for smooth browsing, clear product presentation, and dependable checkout flows.",
+    tags: ["Online stores", "Product catalogs", "Checkout UX"],
+    linkLabel: "View pricing",
+    ariaLabel: "Explore E-Commerce Solutions pricing",
     surfaceClass: "bg-sage-green text-on-sage-green",
     textClass: "text-on-sage-green",
     icon: <ShoppingBagIcon className="w-5 h-5 text-on-surface" />,
   },
 ];
 
+const WORK_ITEMS = [
+  {
+    category: "WEB PLATFORM",
+    title: "Client & Project Operations Portal",
+    summary:
+        "A structured workspace for tracking deliverables, project milestones, and team updates in one place.",
+    outcome: "Clearer status visibility",
+  },
+  {
+    category: "COMMERCE EXPERIENCE",
+    title: "Direct-to-Customer Storefront",
+    summary:
+        "Fast product browsing, clean category filtering, and a straightforward checkout flow tailored to mobile buyers.",
+    outcome: "Faster page interactions",
+  },
+  {
+    category: "INTERFACE SYSTEM",
+    title: "Modular Design & Component Kit",
+    summary:
+        "Reusable layout blocks, typography scales, and interactive states built so new pages stay consistent.",
+    outcome: "Consistent UI across screens",
+  },
+];
+
 const PILLARS = [
-  { num: "01", text: "Design with purpose." },
-  { num: "02", text: "Build with precision." },
-  { num: "03", text: "Think beyond today." },
-  { num: "04", text: "Create what's next." },
-];
-
-const PRICING_PREVIEW = [
   {
-    category: "Website Development",
-    minPrice: "$49",
-    rangeTail: " – $199+",
-    note: "Starter, Professional, and Enterprise tiers.",
-  },
-  {
-    category: "Web Applications",
-    minPrice: "$149",
-    rangeTail: " – $599+",
-    note: "Custom dashboards, portals, and APIs.",
-  },
-  {
-    category: "UI/UX Design",
-    minPrice: "$29",
-    rangeTail: " – $129+",
-    note: "Wireframes, prototypes, and design systems.",
-  },
-  {
-    category: "E-commerce",
-    minPrice: "$99",
-    rangeTail: " – $399+",
-    note: "Catalogues, carts, and secure checkout.",
-  },
-];
-
-const STRENGTHS = [
-  {
-    title: "Design and development together",
+    title: "Clear Communication",
     description:
-      "Designers and engineers collaborate from day one so the shipped product matches the vision.",
-    icon: <JoinInnerIcon className="w-[22px] h-[22px] text-on-surface" />,
+        "We keep updates direct and easy to follow so you always know what is happening next.",
+    icon: <ForumIcon className="w-5 h-5 text-on-surface" />,
   },
   {
-    title: "Clear communication",
+    title: "Tailored Solutions",
     description:
-      "Plain-spoken updates, agreed milestones, and direct access to the people building your work.",
-    icon: <ForumIcon className="w-[22px] h-[22px] text-on-surface" />,
+        "Every build is shaped around your actual goals and users rather than forcing a rigid template.",
+    icon: <TuneIcon className="w-5 h-5 text-on-surface" />,
   },
   {
-    title: "Built around your requirements",
+    title: "Performance & Quality",
     description:
-      "Every layout, feature, and tech choice is shaped around your actual business goals.",
-    icon: <TuneIcon className="w-[22px] h-[22px] text-on-surface" />,
+        "Clean structure, responsive layouts, and careful checks across screen sizes before launch.",
+    icon: <SpeedIcon className="w-5 h-5 text-on-surface" />,
   },
   {
-    title: "Usability, performance & longevity",
+    title: "Long-Term Partnership",
     description:
-      "Accessible markup, fast load times, and clean architecture designed for long-term improvements.",
-    icon: <SpeedIcon className="w-[22px] h-[22px] text-on-surface" />,
+        "We stay helpful beyond launch day as your site, store, or product grows.",
+    icon: <JoinInnerIcon className="w-5 h-5 text-on-surface" />,
   },
 ];
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col paper-grain">
-      <SiteHeader />
+      <div id="home" className="paper-grain min-h-screen flex flex-col bg-surface text-on-surface">
+        <SiteHeader />
 
-      <main className="flex-1">
-        {/* A. HERO SECTION */}
-        <section
-          id="home"
-          className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 pt-8 pb-12 md:pt-12 md:pb-20"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Column: Editorial Headline & Actions */}
-            <div className="lg:col-span-7 flex flex-col items-start gap-6 animate-fade-up">
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] font-medium uppercase text-on-surface-variant">
-                  NEXORA WEBTECH · DIGITAL STUDIO / 01
-                </span>
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sage-green text-on-sage-green border border-outline-variant font-label text-[12px] leading-4 tracking-[0.05em] font-medium">
-                  <span>DESIGN · DEVELOPMENT · TECHNOLOGY</span>
-                </span>
-              </div>
-
-              <h1 className="font-display text-[36px] leading-[40px] md:text-[64px] md:leading-[68px] font-medium tracking-[-0.02em] text-on-surface text-balance">
-                Ideas deserve to become something{" "}
-                <em className="italic font-normal">extraordinary.</em>
-              </h1>
-
-              <p className="font-body text-[18px] leading-7 text-on-surface-variant max-w-prose text-pretty">
-                We design and develop thoughtful digital experiences, powerful websites and
-                technology that help businesses move forward.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+        <main className="flex-1">
+          {/* Hero */}
+          <section className="max-w-[1240px] mx-auto px-4 md:px-8 pt-12 pb-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7 flex flex-col gap-5 animate-fade-up">
+              <span className="inline-flex w-fit items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline-variant font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+                Nexora WebTech · Studio
+              </span>
+                <h1 className="font-display text-[44px] sm:text-[60px] leading-[1.06] tracking-[-0.02em] font-medium text-on-surface text-balance">
+                  Make your next move digital.
+                </h1>
+                <p className="font-body text-[18px] leading-7 text-on-surface-variant max-w-xl text-pretty">
+                  Thoughtful technology, clean interfaces, and dependable web engineering for businesses ready to grow online.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Link
+                      href="/#contact"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5"
+                  >
+                    <span>Start a Project</span>
+                    <NorthEastIcon className="w-4 h-4" />
+                  </Link>
+                  <Link
+                      href="/pricing"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-surface-container-low text-on-surface font-body text-[14px] leading-5 font-medium border border-outline-variant hover:bg-surface-container transition-colors duration-200"
+                  >
+                    <span>See Pricing</span>
+                    <ArrowForwardIcon className="w-4 h-4" />
+                  </Link>
+                </div>
                 <a
-                  href="#contact"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                    href="#intro"
+                    className="inline-flex w-fit items-center gap-1.5 pt-2 font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface-variant hover:text-on-surface"
                 >
-                  <span>Start a project</span>
-                  <NorthEastIcon className="w-[18px] h-[18px]" />
-                </a>
-
-                <a
-                  href="#work"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-surface-container-low text-on-surface font-body text-[14px] leading-5 font-semibold border border-outline-variant transition-colors duration-200 hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                >
-                  <span>Explore our work</span>
+                  <span>Scroll to introduction</span>
+                  <SouthIcon className="w-4 h-4" />
                 </a>
               </div>
+
+              <HeroArtwork />
             </div>
+          </section>
 
-            {/* Right Column: Layered Paper Studio Composition */}
-            <HeroArtwork />
-          </div>
+          {/* Expanded Introduction */}
+          <section id="intro" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+            <div className="paper-card rounded-xl p-7 md:p-10 flex flex-col gap-4">
+            <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+              01 / Introduction
+            </span>
+              <h2 className="font-headline text-[30px] sm:text-[36px] leading-[38px] sm:leading-[44px] font-medium text-on-surface">
+                What Nexora does and how working together happens.
+              </h2>
+              <p className="font-body text-[16px] sm:text-[17px] leading-7 text-on-surface-variant max-w-3xl">
+                Nexora builds websites, web apps, interface designs, and online stores for
+                people and businesses that want things done cleanly without overcomplicating
+                them. How it works is simple: we talk through what you need, figure out the
+                practical plan together, build and share updates step by step, and launch
+                something fast and easy to use.
+              </p>
+            </div>
+          </section>
 
-          {/* Editorial Pillars Strip + Scroll Indicator */}
-          <div className="mt-12 pt-6 border-t border-outline-variant grid grid-cols-2 lg:grid-cols-5 gap-6 items-center">
-            {PILLARS.map((pillar) => (
-              <div key={pillar.num} className="flex flex-col gap-1">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] text-on-surface-variant">
-                  {pillar.num}
-                </span>
-                <span className="font-body text-[14px] leading-5 font-medium text-on-surface">
-                  {pillar.text}
-                </span>
+          {/* Services */}
+          <section id="services" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+              <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+                02 / Services
+              </span>
+                <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface mt-1">
+                  What we build
+                </h2>
               </div>
-            ))}
-            <div className="col-span-2 lg:col-span-1 flex lg:justify-end">
-              <a
-                href="#intro"
-                className="inline-flex items-center gap-1.5 font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface-variant hover:text-on-surface transition-colors duration-200"
+              <Link
+                  href="/pricing"
+                  className="inline-flex items-center gap-1.5 font-label text-[12px] leading-4 tracking-[0.05em] text-on-surface hover:underline"
               >
-                <span>Scroll to explore</span>
-                <SouthIcon className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* B. INTRODUCTION */}
-        <section id="intro" className="scroll-mt-20 border-t border-outline-variant bg-surface-container-low">
-          <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5 flex flex-col gap-2">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                  02 / Introduction
-                </span>
-                <h2 className="font-headline text-[28px] leading-[34px] md:text-[36px] md:leading-[42px] font-medium tracking-[-0.01em] text-on-surface text-balance">
-                  More than just digital services.
-                </h2>
-              </div>
-              <div className="lg:col-span-7 flex flex-col gap-4">
-                <p className="font-body text-[18px] leading-7 text-on-surface text-pretty">
-                  Nexora brings design, development, and thoughtful problem-solving together to
-                  create useful digital products. Instead of handing off static mockups or generic
-                  templates, our studio works as one cohesive team—from early sketches to clean,
-                  maintainable production code.
-                </p>
-                <p className="font-body text-[16px] leading-6 text-on-surface-variant max-w-prose text-pretty">
-                  Whether you need a crisp company website, a custom web application, a
-                  human-centered interface, or a dependable online store, we focus on clarity,
-                  speed, and long-term value.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* C. SERVICES PREVIEW */}
-        <section id="services" className="scroll-mt-20 border-t border-outline-variant">
-          <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-              <div className="flex flex-col gap-2">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                  03 / Capabilities
-                </span>
-                <h2 className="font-headline text-[28px] leading-[34px] md:text-[36px] md:leading-[42px] font-medium tracking-[-0.01em] text-on-surface">
-                  Four focused disciplines.
-                </h2>
-              </div>
-              <p className="font-body text-[16px] leading-6 text-on-surface-variant max-w-md text-pretty">
-                Every project starts with clear scope and transparent starting packages tailored to
-                what you are building.
-              </p>
+                <span>Compare starting packages</span>
+                <ArrowForwardIcon className="w-4 h-4" />
+              </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {SERVICES.map((service) => (
-                <article
-                  key={service.eyebrow}
-                  className={`h-full ${service.surfaceClass} border border-outline-variant rounded-[20px] p-8 shadow-[0_4px_16px_rgba(41,43,50,0.05)] flex flex-col justify-between gap-6 paper-card-hover`}
-                >
-                  <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`font-label text-[12px] leading-4 tracking-[0.06em] uppercase ${service.textClass}`}
-                      >
-                        {service.eyebrow}
+                  <article
+                      key={service.title}
+                      className={`paper-card-hover border border-outline-variant rounded-lg p-7 flex flex-col justify-between gap-6 ${service.surfaceClass}`}
+                  >
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-3">
+                    <span className="font-label text-[11px] leading-4 tracking-[0.08em] uppercase opacity-80">
+                      {service.eyebrow}
+                    </span>
+                        <span className="w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0">
+                      {service.icon}
+                    </span>
+                      </div>
+                      <h3 className="font-headline text-[24px] leading-[30px] font-medium">
+                        {service.title}
+                      </h3>
+                      <p className="font-body text-[15px] leading-6 opacity-90">
+                        {service.description}
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {service.tags.map((tag) => (
+                            <span
+                                key={tag}
+                                className="px-3 py-1 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[11px] leading-4"
+                            >
+                        {tag}
                       </span>
-                      <div className="w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center">
-                        {service.icon}
+                        ))}
                       </div>
                     </div>
-                    <h3
-                      className={`font-headline text-[28px] leading-[34px] font-medium ${service.textClass}`}
-                    >
-                      {service.title}
-                    </h3>
-                    <p
-                      className={`font-body text-[16px] leading-6 ${service.textClass} text-pretty`}
-                    >
-                      {service.description}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {service.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-3 py-1 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] leading-4"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+
+                    <div>
+                      <Link
+                          href="/pricing"
+                          aria-label={service.ariaLabel}
+                          className="inline-flex items-center gap-1.5 font-body text-[14px] leading-5 font-medium hover:underline"
+                      >
+                        <span>{service.linkLabel}</span>
+                        <ArrowForwardIcon className="w-4 h-4" />
+                      </Link>
                     </div>
-                  </div>
-                  <footer className="pt-4 border-t border-outline-variant flex items-center justify-between">
-                    <span
-                      className={`font-body text-[14px] leading-5 font-semibold ${service.textClass}`}
-                    >
-                      {service.startingPrice}
-                    </span>
-                    <a
-                      href="#pricing-preview"
-                      aria-label={service.ariaLabel}
-                      className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary transition-transform duration-200 hover:translate-x-0.5"
-                    >
-                      <ArrowForwardIcon className="w-[18px] h-[18px]" />
-                    </a>
-                  </footer>
-                </article>
+                  </article>
               ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* D. SELECTED WORK */}
-        <section id="work" className="scroll-mt-20 border-t border-outline-variant bg-surface-container-low">
-          <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-              <div className="flex flex-col gap-2">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                  04 / Selected Work
-                </span>
-                <h2 className="font-headline text-[28px] leading-[34px] md:text-[36px] md:leading-[42px] font-medium tracking-[-0.01em] text-on-surface">
-                  Real work, published as it ships.
-                </h2>
-              </div>
-              <p className="font-body text-[16px] leading-6 text-on-surface-variant max-w-md text-pretty">
-                We only showcase verified client projects and live builds—never fictional mockups
-                or invented case studies.
-              </p>
+          {/* Our Work */}
+          <section id="work" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+            <div className="mb-8">
+            <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+              03 / Our Work
+            </span>
+              <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface mt-1">
+                Selected focus areas
+              </h2>
             </div>
 
-            <div className="bg-surface border border-outline-variant rounded-[20px] p-8 md:p-10 shadow-[0_4px_16px_rgba(41,43,50,0.05)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div className="flex flex-col gap-2 max-w-xl">
-                <span className="inline-flex w-fit items-center px-3 py-1 rounded-full bg-sage-green text-on-sage-green border border-outline-variant font-label text-[12px] leading-4">
-                  Inaugural Case Studies · Coming Soon
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {WORK_ITEMS.map((item) => (
+                  <article key={item.title} className="paper-card rounded-lg p-6 flex flex-col justify-between gap-4">
+                    <div className="flex flex-col gap-2">
+                  <span className="font-label text-[11px] leading-4 tracking-[0.08em] uppercase text-on-surface-variant">
+                    {item.category}
+                  </span>
+                      <h3 className="font-title text-[18px] leading-6 font-semibold text-on-surface">
+                        {item.title}
+                      </h3>
+                      <p className="font-body text-[14px] leading-6 text-on-surface-variant">
+                        {item.summary}
+                      </p>
+                    </div>
+                    <span className="font-label text-[12px] leading-4 text-on-surface">
+                  {item.outcome}
                 </span>
-                <h3 className="font-headline text-[28px] leading-[34px] font-medium text-on-surface">
-                  Our first public portfolio pieces are in progress.
-                </h3>
-                <p className="font-body text-[16px] leading-6 text-on-surface-variant text-pretty">
-                  As our studio completes its initial client builds, full case studies with real
-                  screenshots and outcomes will be published here.
-                </p>
-              </div>
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold transition-transform duration-200 hover:-translate-y-0.5 shrink-0"
-              >
-                <span>Start a project</span>
-                <NorthEastIcon className="w-4 h-4" />
-              </a>
+                  </article>
+              ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* E. HOW WE WORK */}
-        <section id="process" className="scroll-mt-20 border-t border-outline-variant">
-          <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-              <div className="flex flex-col gap-2">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                  05 / How We Work
-                </span>
-                <h2 className="font-headline text-[28px] leading-[34px] md:text-[36px] md:leading-[42px] font-medium tracking-[-0.01em] text-on-surface">
-                  A clear, six-stage rhythm.
-                </h2>
-              </div>
-              <p className="font-body text-[16px] leading-6 text-on-surface-variant max-w-md text-pretty">
-                Select any stage below to see what happens and what we need from you.
-              </p>
+          {/* Process */}
+          <section id="process" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+            <div className="mb-8">
+            <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+              04 / How We Work
+            </span>
+              <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface mt-1">
+                Six steady steps from idea to launch
+              </h2>
             </div>
-
             <ProcessTimeline />
-          </div>
-        </section>
+          </section>
 
-        {/* F. TRANSPARENT PRICING PREVIEW */}
-        <section
-          id="pricing-preview"
-          className="scroll-mt-20 border-t border-outline-variant bg-surface-container-low"
-        >
-          <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-              <div className="flex flex-col gap-2">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                  06 / Transparent Pricing
-                </span>
-                <h2 className="font-headline text-[28px] leading-[34px] md:text-[36px] md:leading-[42px] font-medium tracking-[-0.01em] text-on-surface">
-                  Starting packages, no guesswork.
-                </h2>
-              </div>
-              <p className="font-body text-[14px] leading-5 text-on-surface-variant max-w-md text-pretty">
-                Final quotes depend on scope. Domain, hosting, and third-party services are always
-                separated clearly.
-              </p>
+          {/* About */}
+          <section id="about" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+            <div className="mb-8">
+            <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+              05 / About
+            </span>
+              <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface mt-1">
+                How we approach every build
+              </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-              {PRICING_PREVIEW.map((item) => (
-                <div
-                  key={item.category}
-                  className="bg-surface border border-outline-variant rounded-[20px] p-6 flex flex-col justify-between gap-4 paper-card-hover"
-                >
-                  <div className="flex flex-col gap-1">
-                    <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                      {item.category}
-                    </span>
-                    <p className="font-display text-[36px] leading-[42px] font-medium text-on-surface tabular-nums">
-                      {item.minPrice}
-                      <span className="font-body text-[14px] leading-5 text-on-surface-variant">
-                        {item.rangeTail}
-                      </span>
-                    </p>
-                    <p className="font-body text-[14px] leading-5 text-on-surface-variant">
-                      {item.note}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {PILLARS.map((pillar) => (
+                  <div key={pillar.title} className="paper-card rounded-lg p-6 flex flex-col gap-3">
+                <span className="w-9 h-9 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center">
+                  {pillar.icon}
+                </span>
+                    <h3 className="font-title text-[17px] leading-6 font-semibold text-on-surface">
+                      {pillar.title}
+                    </h3>
+                    <p className="font-body text-[14px] leading-6 text-on-surface-variant">
+                      {pillar.description}
                     </p>
                   </div>
-                  <a
-                    href="#contact"
-                    className="font-body text-[14px] leading-5 font-semibold text-on-surface inline-flex items-center gap-1 hover:underline"
-                  >
-                    <span>Request quote</span>
-                    <ArrowForwardIcon className="w-4 h-4" />
-                  </a>
-                </div>
               ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* G. WHY NEXORA */}
-        <section id="about" className="scroll-mt-20 border-t border-outline-variant">
-          <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-4 flex flex-col gap-2">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                  07 / Why Nexora
-                </span>
-                <h2 className="font-headline text-[28px] leading-[34px] md:text-[36px] md:leading-[42px] font-medium tracking-[-0.01em] text-on-surface text-balance">
-                  Built on trust and craft.
-                </h2>
-                <p className="font-body text-[16px] leading-6 text-on-surface-variant text-pretty">
-                  No inflated promises or hand-offs—just steady collaboration from first
-                  conversation to post-launch care.
-                </p>
-              </div>
-
-              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {STRENGTHS.map((strength) => (
-                  <div
-                    key={strength.title}
-                    className="p-6 rounded-[20px] bg-surface-container-low border border-outline-variant flex flex-col gap-1.5 paper-card-hover"
-                  >
-                    {strength.icon}
-                    <h3 className="font-title text-[18px] leading-6 font-semibold text-on-surface mt-1">
-                      {strength.title}
-                    </h3>
-                    <p className="font-body text-[14px] leading-5 text-on-surface-variant">
-                      {strength.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* H. FINAL CALL TO ACTION */}
-        <section id="contact" className="scroll-mt-20 border-t border-outline-variant bg-surface-container-low">
-          <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-12 md:py-20">
-            <div className="bg-soft-lavender text-on-soft-lavender border border-outline-variant rounded-[28px] p-8 md:p-12 shadow-[0_8px_28px_rgba(41,43,50,0.06)] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          {/* Contact */}
+          <section id="contact" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+            <div className="paper-card rounded-xl p-7 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex flex-col gap-2 max-w-xl">
-                <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-soft-lavender">
-                  Start a Project
-                </span>
-                <h2 className="font-display text-[30px] leading-[34px] md:text-[48px] md:leading-[54px] font-medium tracking-[-0.015em] text-on-soft-lavender text-balance">
-                  Have an idea worth building?
+              <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+                06 / Contact
+              </span>
+                <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface">
+                  Ready to talk through your project?
                 </h2>
-                <p className="font-body text-[18px] leading-7 text-on-soft-lavender text-pretty">
-                  Share your goals, timeline, and rough budget—we will respond with a clear, honest
-                  plan for moving forward.
+                <p className="font-body text-[15px] leading-6 text-on-surface-variant">
+                  Reach out at nexorawebtechsupport@gmail.com or open the chat helper to share what you have in mind.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-4">
-                <ChatCta
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-soft-lavender"
-                >
-                  <span>Let&apos;s make it happen</span>
-                  <NorthEastIcon className="w-[18px] h-[18px]" />
-                </ChatCta>
-              </div>
+              <ChatCta className="inline-flex w-fit shrink-0 items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                <span>Start a conversation</span>
+                <NorthEastIcon className="w-4 h-4" />
+              </ChatCta>
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
+        </main>
 
-      <SiteFooter />
-    </div>
+        <SiteFooter />
+      </div>
   );
 }
