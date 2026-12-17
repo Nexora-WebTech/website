@@ -75,6 +75,25 @@ export async function createProject(form: FormData) {
   redirect(`/admin/projects/${projectId}`);
 }
 
+export async function deleteProject(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ projectId: id, confirm: text(200) }).parse(fields(form));
+  const db = getDatabase();
+  const [project] = await db.select({ name: projects.name }).from(projects).where(eq(projects.id, input.projectId));
+  if (!project) throw new Error("Project not found");
+  // Typing the name guards against deleting the wrong project by a stray click.
+  if (input.confirm !== project.name.trim()) throw new Error("Type the project's exact name to delete it.");
+  await db.transaction(async (tx) => {
+    // Payments block the delete (onDelete: restrict), so they go first. Updates, tasks,
+    // files and portal messages cascade; linked expenses stay, unlinked (set null).
+    await tx.delete(payments).where(eq(payments.projectId, input.projectId));
+    await tx.delete(projects).where(eq(projects.id, input.projectId));
+  });
+  await audit("project.deleted", "project", input.projectId, project.name);
+  revalidatePath("/admin", "layout");
+  redirect("/admin");
+}
+
 export async function updateProgress(form: FormData) {
   await requireAdmin();
   const input = z

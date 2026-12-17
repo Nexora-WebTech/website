@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { getProject } from "@/lib/data-access/admin";
 import { formatMoney } from "@/lib/finance/profit-share";
 
-import { addExpense, addFile, addTask, deleteFile, deleteTask, markPaymentPaid, postUpdate, recordPayment, replyToClient, toggleTask, updateProgress } from "../../actions";
+import { addExpense, addFile, addTask, deleteFile, deleteProject, deleteTask, markPaymentPaid, postUpdate, recordPayment, replyToClient, toggleTask, updateProgress } from "../../actions";
 import { BackLink, Card, Empty, Loading, Pill, StageTrack, buttonClass, formatDate, ghostButtonClass, inputClass, labelClass } from "../../_components/ui";
 import { CopyLink } from "./copy-link";
 
@@ -259,6 +259,24 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
           </form>
         </Card>
       </div>
+
+      <Card title="Delete project">
+        <p className="mb-3 font-body text-[13px] text-on-surface-variant">
+          Permanently deletes this project with its updates, tasks, files, portal messages and payments. Costs linked to it are kept but unlinked. This can&apos;t be undone.
+        </p>
+        <form action={deleteProject} className="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="projectId" value={project.id} />
+          <label className={labelClass}>Type “{project.name}” to confirm
+            <input name="confirm" required autoComplete="off" pattern={escapeRegExp(project.name.trim())} className={inputClass} />
+          </label>
+          <button className={ghostButtonClass}>Delete project</button>
+        </form>
+      </Card>
     </>
   );
+}
+
+// The confirm field's pattern must match the name literally.
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
