@@ -53,7 +53,10 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
               {stageName(project.stageId) ?? "No stage"} · {project.progress}% · due {formatDate(project.dueAt)}
             </p>
           </div>
-          <form action={updateProgress} className="grid gap-3 sm:grid-cols-2">
+          {/* Keyed on the saved values: React resets a form after its action runs, and a
+              select would snap back to the value it first rendered with, so the next save
+              would quietly undo this one. A new key remounts it with the saved values. */}
+          <form key={`${project.stageId}|${project.status}|${project.progress}|${project.dueAt}`} action={updateProgress} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="projectId" value={project.id} />
             <label className={labelClass}>Stage
               <select name="stageId" defaultValue={project.stageId ?? data.stages[0]?.id} className={inputClass}>

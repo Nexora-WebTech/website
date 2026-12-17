@@ -42,7 +42,7 @@ async function Enquiries() {
                 </span>
               </div>
               <p className="whitespace-pre-wrap text-on-surface-variant">{e.message}</p>
-              <form action={setEnquiryStatus} className="flex items-center gap-2">
+              <form key={e.status} action={setEnquiryStatus} className="flex items-center gap-2">
                 <input type="hidden" name="enquiryId" value={e.id} />
                 <select name="status" defaultValue={e.status} aria-label="Status" className={`${inputClass} w-auto py-1`}>
                   {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
