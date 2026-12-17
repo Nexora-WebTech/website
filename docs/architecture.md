@@ -31,6 +31,7 @@ workload genuinely needs an independent release cycle or runtime.
 | Location | Responsibility |
 | --- | --- |
 | `app/(marketing)` | Public pages and the enquiry experience |
+| `app/(portal)/portal` | Clerk-authenticated client portal |
 | `app/(admin)/admin` | Private business dashboard |
 | `app/api` | External callbacks and webhooks only |
 | `lib/auth` | Authentication and authorization checks |
@@ -55,13 +56,18 @@ import database, secrets, or authorization modules.
 2. Clients follow their project at `/track/<token>`, a private, unguessable
    link from the project page. It shows stage, progress and updates marked
    for the client, never money, contact details or internal notes.
-3. Every Server Action and Route Handler performs its own authorization check.
+3. `/portal` calls Clerk's server-side `auth.protect()` in the page itself.
+   That page check is the authoritative boundary. `proxy.ts` also calls
+   `auth.protect()` for `/portal` paths, so signed-out visitors get a 307 to
+   Clerk instead of a streamed 200 with a client-side redirect. With Cache
+   Components, a redirect from the page can only happen after the shell is sent.
+4. Every Server Action and Route Handler performs its own authorization check.
    A protected page layout is not sufficient authorization for a mutation.
-4. All untrusted input is validated with Zod before it reaches PostgreSQL.
-5. Database access stays under `lib/db` and `lib/data-access`, both server-only.
-6. Revenue is calculated from confirmed payment rows, never from an editable
+5. All untrusted input is validated with Zod before it reaches PostgreSQL.
+6. Database access stays under `lib/db` and `lib/data-access`, both server-only.
+7. Revenue is calculated from confirmed payment rows, never from an editable
    dashboard total.
-7. Secrets belong in `.env.local` locally and the hosting platform's secret
+8. Secrets belong in `.env.local` locally and the hosting platform's secret
    store in production. Only `.env.example` is committed.
 
 ## Initial business data
@@ -72,8 +78,8 @@ import database, secrets, or authorization modules.
 - `payments`: provider-confirmed payments used for revenue reporting
 - `audit_events`: a record of important staff actions
 
-Better Auth will own its user, session, and account tables. Those tables should
-be generated from the final auth configuration instead of being handwritten.
+Clerk owns client identities and sessions; application data should reference a
+Clerk user ID rather than duplicating Clerk's account data in PostgreSQL.
 
 ## Customer flow
 
@@ -91,7 +97,7 @@ Visitor submits form
 ## What is deliberately not configured yet
 
 - A production PostgreSQL provider and credentials
-- Better Auth routes and staff invitations
+- Clerk-based staff authorization and invitations for `/admin`
 - Email, Chatwoot, and payment-provider integrations
 - The enquiry form and admin dashboard UI
 

@@ -1,64 +1,96 @@
+import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { PortalFeedback } from "./_components/PortalFeedback";
-import { PortalPipeline } from "./_components/PortalPipeline";
+import { requirePortalClient } from "@/lib/auth/portal";
+import { getPortalView } from "@/lib/data-access/portal";
+import { formatMoney } from "@/lib/finance/profit-share";
+import { PortalFeedback, type NoteMessage } from "./_components/PortalFeedback";
+import { PortalPipeline, type PortalStage } from "./_components/PortalPipeline";
 
-const UPDATES = [
-  {
-    tag: "Development",
-    tagClass: "bg-soft-lavender text-on-soft-lavender",
-    date: "Dec 9, 2026",
-    title: "Shopping cart drawer & glaze variant selector on staging",
-    body: "Customers can now switch glaze finishes and adjust quantities inside the slide-over cart.",
-  },
-  {
-    tag: "Development",
-    tagClass: "bg-soft-lavender text-on-soft-lavender",
-    date: "Dec 6, 2026",
-    title: "Homepage & product catalogue grid built for mobile & desktop",
-    body: "Completed responsive grid layouts, category filter chips, and typography pairing.",
-  },
-  {
-    tag: "Design Approved",
-    tagClass: "bg-sage-green text-on-sage-green",
-    date: "Dec 3, 2026",
-    title: "Storefront UI v2 signed off—moved into Development",
-    body: "Final revisions approved and locked for production engineering.",
-  },
-];
+const fmtDate = (v: Date | string) =>
+  new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const fmtShort = (v: Date | string) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const pad = (n: number) => String(n).padStart(2, "0");
 
-const MILESTONES = [
-  {
-    title: "01. Discovery & Scope Sign-Off",
-    subtitle: "Approved · 42 products, 3 glaze categories",
-    badge: "Approved",
-    badgeClass: "bg-sage-green text-on-sage-green",
-    cardClass: "bg-surface border-outline-variant",
-  },
-  {
-    title: "02. Storefront UI & Prototype",
-    subtitle: "Approved · Desktop & mobile screens",
-    badge: "Approved",
-    badgeClass: "bg-sage-green text-on-sage-green",
-    cardClass: "bg-surface border-outline-variant",
-  },
-  {
-    title: "03. Catalogue, Cart & Checkout Build",
-    subtitle: "In progress · Staging preview updated",
-    badge: "Active",
-    badgeClass: "bg-surface-container-low text-on-surface",
-    cardClass: "bg-soft-lavender text-on-soft-lavender border-ink",
-  },
-  {
-    title: "04. Final QA & Production Launch",
-    subtitle: "Scheduled next · Domain & SSL check",
-    badge: "Upcoming",
-    badgeClass: "bg-surface-container text-on-surface-variant",
-    cardClass: "bg-surface border-outline-variant",
-  },
-];
+const DONE_PILL = "bg-sage-green text-on-sage-green";
+const ACTIVE_PILL = "bg-soft-lavender text-on-soft-lavender";
+const NEXT_PILL = "bg-surface text-on-surface-variant";
 
-export default function ClientPortalPage() {
+export default async function ClientPortalPage({ searchParams }: PageProps<"/portal">) {
+  // The authoritative access check: a Clerk session alone isn't enough, the
+  // user must be linked to a client by staff (see lib/auth/portal.ts).
+  const client = await requirePortalClient();
+  const { project: requested } = await searchParams;
+  const view = client
+    ? await getPortalView(client.id, typeof requested === "string" ? requested : undefined)
+    : null;
+  const project = view?.project ?? null;
+
+  const stages = project?.stages ?? [];
+  const activeIndex = Math.max(0, stages.findIndex((s) => s.id === project?.stageId));
+  const completed = project?.status === "completed";
+  const stateOf = (i: number) => (completed || i < activeIndex ? "done" : i === activeIndex ? "active" : "next");
+  const stageName = (id: string | null) => stages.find((s) => s.id === id)?.name;
+
+  const pipeline: PortalStage[] = stages.map((s, i) => {
+    const state = stateOf(i);
+    return {
+      key: s.id,
+      code: `${pad(i + 1)} · ${state === "done" ? "Done" : state === "active" ? "Active" : i === activeIndex + 1 ? "Next" : "Later"}`,
+      label: s.name,
+      statusTag: state === "done" ? "Completed" : state === "active" ? "Active" : "Upcoming",
+      title: `Stage ${pad(i + 1)}: ${s.name} (${state === "done" ? "Completed" : state === "active" ? "In Progress" : "Upcoming"})`,
+      desc: s.description ?? "",
+      tasks: (project?.tasks ?? []).filter((t) => t.stageId === s.id).map((t) => ({ done: t.done, label: t.label })),
+      pillClass: state === "done" ? DONE_PILL : state === "active" ? ACTIVE_PILL : NEXT_PILL,
+    };
+  });
+
+  const UPDATES = (project?.updates ?? []).map((u) => {
+    const i = stages.findIndex((s) => s.id === u.stageId);
+    return {
+      key: u.id,
+      tag: stageName(u.stageId) ?? "Update",
+      tagClass: i < 0 ? "bg-surface-container text-on-surface-variant" : stateOf(i) === "done" ? DONE_PILL : ACTIVE_PILL,
+      date: fmtDate(u.createdAt),
+      title: u.title,
+      body: u.body ?? "",
+    };
+  });
+
+  const MILESTONES = stages.map((s, i) => {
+    const state = stateOf(i);
+    return {
+      key: s.id,
+      title: `${pad(i + 1)}. ${s.name}`,
+      subtitle: s.description ?? "",
+      badge: state === "done" ? "Approved" : state === "active" ? "Active" : "Upcoming",
+      badgeClass:
+        state === "done"
+          ? "bg-sage-green text-on-sage-green"
+          : state === "active"
+            ? "bg-surface-container-low text-on-surface"
+            : "bg-surface-container text-on-surface-variant",
+      cardClass:
+        state === "active" ? "bg-soft-lavender text-on-soft-lavender border-ink" : "bg-surface border-outline-variant",
+    };
+  });
+  const doneCount = stages.filter((_, i) => stateOf(i) === "done").length;
+
+  const invoices = project?.invoices ?? [];
+  const invoiceTotal = project?.quotedAmount
+    ? Number(project.quotedAmount)
+    : invoices.reduce((sum, p) => sum + Number(p.amount), 0);
+  const money = (v: number | string, currency = project?.currency ?? "USD") => formatMoney(v, currency);
+
+  const notes: NoteMessage[] = (project?.messages ?? []).map((m) => ({
+    id: m.id,
+    author: m.fromClient ? `${client?.name ?? "You"} (Client)` : "Nexora Studio Team",
+    time: fmtDate(m.createdAt),
+    body: m.body,
+    isClient: m.fromClient,
+  }));
+
   return (
     <div className="min-h-screen flex flex-col paper-grain">
       {/* Authenticated Client Portal Header */}
@@ -82,15 +114,13 @@ export default function ClientPortalPage() {
             <ThemeToggle />
             <div className="hidden sm:flex flex-col items-end">
               <span className="font-body text-[14px] leading-5 font-medium text-on-surface">
-                Maya Lin
+                {client?.name ?? "Client account"}
               </span>
               <span className="font-label text-[12px] leading-4 text-on-surface-variant">
-                Kanso Studio · Authorised Client
+                {client ? `${client.company ?? client.name} · Authorised Client` : "No project linked yet"}
               </span>
             </div>
-            <div className="w-10 h-10 rounded-full bg-soft-peach text-on-soft-peach border border-outline-variant flex items-center justify-center font-title text-[16px] font-semibold">
-              ML
-            </div>
+            <UserButton />
           </div>
         </div>
       </header>
@@ -99,6 +129,19 @@ export default function ClientPortalPage() {
         id="overview"
         className="flex-1 max-w-[1240px] w-full mx-auto px-4 md:px-8 py-8 md:py-12 flex flex-col gap-8"
       >
+        {!project ? (
+          <section className="bg-surface-container-low border border-outline-variant rounded-[28px] p-6 md:p-8 flex flex-col gap-2 animate-fade-up">
+            <h1 className="font-headline text-[28px] leading-[34px] font-medium text-on-surface">
+              {client ? "No active projects yet" : "Your account isn't linked to a project"}
+            </h1>
+            <p className="font-body text-[16px] leading-6 text-on-surface-variant">
+              {client
+                ? "Your project workspace will appear here as soon as the Nexora team sets it up."
+                : "Ask the Nexora team to give this email address access to your project."}
+            </p>
+          </section>
+        ) : (
+        <>
         {/* PROJECT HEADER & SWITCHER */}
         <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-outline-variant animate-fade-up">
           <div className="flex flex-col gap-1">
@@ -106,16 +149,30 @@ export default function ClientPortalPage() {
               Active Project Workspace
             </span>
             <h1 className="font-display text-[32px] leading-[36px] md:text-[48px] md:leading-[54px] font-medium text-on-surface">
-              Kanso Ceramics Storefront
+              {project.name}
             </h1>
             <p className="font-body text-[16px] leading-6 text-on-surface-variant">
-              E-commerce Development · Professional Package · Private Client View
+              {project.dueAt ? `Target ${fmtDate(project.dueAt)} · ` : ""}Private Client View
             </p>
+            {view && view.projects.length > 1 && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                {view.projects.map((p) => (
+                  <Link
+                    key={p.id}
+                    href={`/portal?project=${p.id}`}
+                    aria-current={p.id === project.id ? "page" : undefined}
+                    className={`px-3 py-1 rounded-full border font-label text-[12px] leading-4 ${p.id === project.id ? "bg-soft-lavender text-on-soft-lavender border-ink" : "bg-surface text-on-surface-variant border-outline-variant"}`}
+                  >
+                    {p.name}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-3.5 py-1.5 rounded-full bg-sage-green text-on-sage-green border border-outline-variant font-label text-[12px] leading-4">
-              Current Stage: Development
+              {completed ? "Completed" : `Current Stage: ${stageName(project.stageId) ?? "Not started"}`}
             </span>
             <a
               href="#feedback"
@@ -126,8 +183,10 @@ export default function ClientPortalPage() {
           </div>
         </section>
 
-        {/* 7-STAGE PROJECT STATUS PIPELINE */}
-        <PortalPipeline />
+        {/* PROJECT STATUS PIPELINE */}
+        {pipeline.length > 0 && (
+          <PortalPipeline stages={pipeline} activeKey={pipeline[activeIndex]?.key ?? ""} progress={project.progress} />
+        )}
 
         {/* MAIN WORKSPACE GRID */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -139,14 +198,14 @@ export default function ClientPortalPage() {
                   Live Development Updates
                 </h2>
                 <span className="font-label text-[12px] leading-4 text-on-surface-variant">
-                  Updated Dec 9
+                  {project.updates[0] ? `Updated ${fmtShort(project.updates[0].createdAt)}` : "No updates yet"}
                 </span>
               </div>
 
               <div className="flex flex-col gap-2">
                 {UPDATES.map((item) => (
                   <article
-                    key={item.title}
+                    key={item.key}
                     className="p-4 rounded-[20px] bg-surface border border-outline-variant flex flex-col gap-1"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -162,9 +221,11 @@ export default function ClientPortalPage() {
                     <p className="font-title text-[18px] leading-6 font-semibold text-on-surface">
                       {item.title}
                     </p>
-                    <p className="font-body text-[14px] leading-5 text-on-surface-variant">
-                      {item.body}
-                    </p>
+                    {item.body && (
+                      <p className="font-body text-[14px] leading-5 text-on-surface-variant whitespace-pre-wrap">
+                        {item.body}
+                      </p>
+                    )}
                   </article>
                 ))}
               </div>
@@ -177,19 +238,19 @@ export default function ClientPortalPage() {
                   Milestones
                 </h2>
                 <span className="font-label text-[12px] leading-4 text-on-surface-variant">
-                  3 of 4 complete
+                  {doneCount} of {stages.length} complete
                 </span>
               </div>
 
               <div className="flex flex-col gap-2">
                 {MILESTONES.map((m) => (
                   <div
-                    key={m.title}
+                    key={m.key}
                     className={`p-4 rounded-[20px] border flex items-center justify-between gap-4 ${m.cardClass}`}
                   >
                     <div>
                       <p className="font-title text-[18px] leading-6 font-semibold">{m.title}</p>
-                      <p className="font-body text-[14px] leading-5 opacity-80">{m.subtitle}</p>
+                      {m.subtitle && <p className="font-body text-[14px] leading-5 opacity-80">{m.subtitle}</p>}
                     </div>
                     <span
                       className={`px-3 py-1 rounded-full border border-outline-variant font-label text-[12px] leading-4 shrink-0 ${m.badgeClass}`}
@@ -206,41 +267,34 @@ export default function ClientPortalPage() {
               <h2 className="font-headline text-[28px] leading-[34px] font-medium text-on-surface">
                 Approved Designs &amp; Files
               </h2>
+              {project.files.length === 0 ? (
+                <p className="font-body text-[14px] leading-5 text-on-surface-variant">
+                  Approved designs and delivered files will appear here.
+                </p>
+              ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-[20px] bg-surface border border-outline-variant flex flex-col justify-between gap-3">
+                {project.files.map((file) => (
+                <div key={file.id} className="p-4 rounded-[20px] bg-surface border border-outline-variant flex flex-col justify-between gap-3">
                   <div>
                     <span className="font-label text-[12px] leading-4 uppercase text-on-surface-variant">
-                      Design Spec
+                      {file.kind}
                     </span>
                     <p className="font-title text-[18px] leading-6 font-semibold text-on-surface">
-                      Kanso Storefront UI v2
+                      {file.title}
                     </p>
                   </div>
-                  <button
-                    type="button"
+                  <a
+                    href={file.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
                     className="inline-flex items-center gap-1 font-body text-[14px] leading-5 font-semibold text-on-surface hover:underline w-fit"
                   >
-                    <span>Open approved file</span>
-                  </button>
+                    <span>Open file</span>
+                  </a>
                 </div>
-
-                <div className="p-4 rounded-[20px] bg-surface border border-outline-variant flex flex-col justify-between gap-3">
-                  <div>
-                    <span className="font-label text-[12px] leading-4 uppercase text-on-surface-variant">
-                      Brand Assets
-                    </span>
-                    <p className="font-title text-[18px] leading-6 font-semibold text-on-surface">
-                      Product Catalogue CSV
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 font-body text-[14px] leading-5 font-semibold text-on-surface hover:underline w-fit"
-                  >
-                    <span>Download package</span>
-                  </button>
-                </div>
+                ))}
               </div>
+              )}
             </section>
           </div>
 
@@ -252,44 +306,40 @@ export default function ClientPortalPage() {
                   Invoices &amp; Payments
                 </h2>
                 <span className="font-label text-[12px] leading-4 text-on-surface-variant tabular-nums">
-                  $199 Total
+                  {money(invoiceTotal)} Total
                 </span>
               </div>
 
+              {invoices.length === 0 ? (
+                <p className="font-body text-[14px] leading-5 text-on-surface-variant">No invoices yet.</p>
+              ) : (
               <div className="flex flex-col gap-2">
-                <div className="p-4 rounded-[20px] bg-surface border border-outline-variant flex items-center justify-between gap-2">
+                {invoices.map((inv, i) => (
+                <div key={inv.id} className="p-4 rounded-[20px] bg-surface border border-outline-variant flex items-center justify-between gap-2">
                   <div>
                     <p className="font-title text-[18px] leading-6 font-semibold text-on-surface tabular-nums">
-                      INV-001 · $100
+                      INV-{String(i + 1).padStart(3, "0")} · {formatMoney(inv.amount, inv.currency)}
                     </p>
                     <p className="font-body text-[14px] leading-5 text-on-surface-variant">
-                      50% Project Deposit
+                      {inv.description ?? "Payment"}
                     </p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-sage-green text-on-sage-green border border-outline-variant font-label text-[12px] leading-4">
-                    Paid
+                  <span
+                    className={`px-3 py-1 rounded-full ${inv.status === "paid" ? "bg-sage-green text-on-sage-green" : "bg-soft-peach text-on-soft-peach"} border border-outline-variant font-label text-[12px] leading-4`}
+                  >
+                    {inv.status === "paid" ? "Paid" : "Pending"}
                   </span>
                 </div>
-
-                <div className="p-4 rounded-[20px] bg-surface border border-outline-variant flex items-center justify-between gap-2">
-                  <div>
-                    <p className="font-title text-[18px] leading-6 font-semibold text-on-surface tabular-nums">
-                      INV-002 · $99
-                    </p>
-                    <p className="font-body text-[14px] leading-5 text-on-surface-variant">
-                      Final Balance (On Launch)
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-soft-peach text-on-soft-peach border border-outline-variant font-label text-[12px] leading-4">
-                    Pending
-                  </span>
-                </div>
+                ))}
               </div>
+              )}
             </section>
 
-            <PortalFeedback />
+            <PortalFeedback projectId={project.id} clientName={client?.name ?? "You"} initialNotes={notes} />
           </div>
         </div>
+        </>
+        )}
       </main>
     </div>
   );

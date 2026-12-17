@@ -7,7 +7,7 @@ interface StageTask {
   label: string;
 }
 
-interface PortalStage {
+export interface PortalStage {
   key: string;
   code: string;
   label: string;
@@ -18,106 +18,32 @@ interface PortalStage {
   pillClass: string;
 }
 
-const STAGES: PortalStage[] = [
-  {
-    key: "enquiry",
-    code: "01 · Done",
-    label: "Enquiry",
-    statusTag: "Completed",
-    title: "Stage 01: Enquiry (Completed)",
-    desc: "Initial project brief received and reviewed by the studio lead.",
-    tasks: [
-      { done: true, label: "Enquiry form & goals submitted" },
-      { done: true, label: "Automated acknowledgement sent" },
-    ],
-    pillClass: "bg-sage-green text-on-sage-green",
-  },
-  {
-    key: "discussion",
-    code: "02 · Done",
-    label: "Discussion",
-    statusTag: "Completed",
-    title: "Stage 02: Discussion (Completed)",
-    desc: "Clarified product catalogue size, design direction, and delivery window.",
-    tasks: [
-      { done: true, label: "42-product scope reviewed" },
-      { done: true, label: "Reference links & brand notes aligned" },
-    ],
-    pillClass: "bg-sage-green text-on-sage-green",
-  },
-  {
-    key: "confirmed",
-    code: "03 · Done",
-    label: "Confirmed",
-    statusTag: "Completed",
-    title: "Stage 03: Confirmed (Completed)",
-    desc: "Fixed quotation, milestones, and deposit invoice confirmed.",
-    tasks: [
-      { done: true, label: "Professional E-commerce scope signed off" },
-      { done: true, label: "Deposit invoice INV-001 settled" },
-    ],
-    pillClass: "bg-sage-green text-on-sage-green",
-  },
-  {
-    key: "design",
-    code: "04 · Done",
-    label: "Design",
-    statusTag: "Completed",
-    title: "Stage 04: Design (Completed)",
-    desc: "Editorial storefront UI, mobile layouts, and glaze swatches approved.",
-    tasks: [
-      { done: true, label: "Wireframes & visual direction approved" },
-      { done: true, label: "Storefront UI v2 locked for build" },
-    ],
-    pillClass: "bg-sage-green text-on-sage-green",
-  },
-  {
-    key: "development",
-    code: "05 · Active",
-    label: "Development",
-    statusTag: "Active",
-    title: "Stage 05: Development (In Progress)",
-    desc: "Building responsive product pages, slide-over cart drawer, and Stripe checkout integration on staging.",
-    tasks: [
-      { done: true, label: "Homepage & catalogue grid built" },
-      { done: true, label: "Slide-over cart drawer on staging" },
-      { done: false, label: "Stripe checkout & order emails" },
-      { done: false, label: "Mobile checkout polish" },
-    ],
-    pillClass: "bg-soft-lavender text-on-soft-lavender",
-  },
-  {
-    key: "testing",
-    code: "06 · Next",
-    label: "Testing",
-    statusTag: "Upcoming",
-    title: "Stage 06: Testing (Upcoming)",
-    desc: "Cross-browser QA, mobile responsiveness checks, and test order verification.",
-    tasks: [
-      { done: false, label: "Desktop & mobile browser QA" },
-      { done: false, label: "Client staging walkthrough" },
-    ],
-    pillClass: "bg-surface text-on-surface-variant",
-  },
-  {
-    key: "completed",
-    code: "07 · Later",
-    label: "Completed",
-    statusTag: "Upcoming",
-    title: "Stage 07: Completed (Upcoming)",
-    desc: "Custom domain & SSL deployment, handover guide, and 30-day support window.",
-    tasks: [
-      { done: false, label: "Production launch & DNS check" },
-      { done: false, label: "30-day post-launch support active" },
-    ],
-    pillClass: "bg-surface text-on-surface-variant",
-  },
-];
+// Literal class names so Tailwind keeps them; one column per stage on large screens.
+const LG_COLS: Record<number, string> = {
+  1: "lg:grid-cols-1",
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+  6: "lg:grid-cols-6",
+  7: "lg:grid-cols-7",
+  8: "lg:grid-cols-8",
+};
 
-export function PortalPipeline() {
-  const [selectedKey, setSelectedKey] = useState<string>("development");
-  const current = STAGES.find((s) => s.key === selectedKey) ?? STAGES[4];
+export function PortalPipeline({
+  stages: STAGES,
+  activeKey,
+  progress,
+}: {
+  stages: PortalStage[];
+  activeKey: string;
+  progress: number;
+}) {
+  const [selectedKey, setSelectedKey] = useState<string>(activeKey);
+  const current = STAGES.find((s) => s.key === selectedKey) ?? STAGES[0];
+  const activeIndex = Math.max(0, STAGES.findIndex((s) => s.key === activeKey));
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  if (!current) return null;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
     let next: number | null = null;
@@ -142,22 +68,22 @@ export function PortalPipeline() {
             Project Status Pipeline
           </span>
           <span className="px-2.5 py-0.5 rounded-full bg-soft-lavender text-on-soft-lavender border border-outline-variant font-label text-[12px] leading-4 tabular-nums">
-            68% Complete
+            {progress}% Complete
           </span>
         </div>
         <span className="font-label text-[12px] leading-4 text-on-surface">
-          Stage 5 of 7 · Click any stage for tasks
+          Stage {activeIndex + 1} of {STAGES.length} · Click any stage for tasks
         </span>
       </div>
 
       <div className="w-full h-2 rounded-full bg-surface-container overflow-hidden border border-outline-variant">
-        <div className="h-full w-2/3 bg-primary rounded-full transition-all duration-300" />
+        <div className="h-full bg-primary rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
 
       <div
         role="tablist"
         aria-label="Project stages"
-        className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5"
+        className={`grid grid-cols-2 sm:grid-cols-4 ${LG_COLS[STAGES.length] ?? "lg:grid-cols-7"} gap-1.5`}
       >
         {STAGES.map((stage, idx) => {
           const isSelected = stage.key === selectedKey;
@@ -203,9 +129,9 @@ export function PortalPipeline() {
           </p>
         </div>
         <ul className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          {current.tasks.map((task) => (
+          {current.tasks.map((task, i) => (
             <li
-              key={task.label}
+              key={`${i}-${task.label}`}
               className={`flex items-center gap-2 p-2.5 rounded-[12px] bg-surface-container-low border border-outline-variant font-body text-[14px] leading-5 ${
                 task.done ? "text-on-surface" : "text-on-surface-variant"
               }`}

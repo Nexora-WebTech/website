@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { getOverview } from "@/lib/data-access/admin";
-import { formatMoney, splitProfit, stageLabel } from "@/lib/finance/profit-share";
+import { formatMoney, splitProfit } from "@/lib/finance/profit-share";
 
 import { Card, Empty, Loading, Pill, StageTrack, Stat, formatDate, ghostButtonClass, inputClass } from "./_components/ui";
 
@@ -116,9 +116,9 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["s
                       {p.status !== "active" && <span className="ml-2"><Pill>{p.status}</Pill></span>}
                     </td>
                     <td className="py-3">{p.clientName ?? "—"}</td>
-                    <td className="py-3">{stageLabel(p.stage)}</td>
+                    <td className="py-3">{p.stageName ?? "—"}</td>
                     <td className="py-3 pr-4">
-                      <StageTrack stage={p.stage} progress={p.progress} />
+                      <StageTrack stages={data.stages} stageId={p.stageId} progress={p.progress} />
                       <span className="font-label text-[11px] text-on-surface-variant">{p.progress}%</span>
                     </td>
                     <td className="py-3">{formatDate(p.dueAt)}</td>
