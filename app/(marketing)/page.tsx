@@ -182,7 +182,7 @@ export default function HomePage() {
           </section>
 
           {/* Expanded Introduction */}
-          <section id="intro" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+          <section id="intro" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
             <div className="paper-card rounded-xl p-7 md:p-10 flex flex-col gap-4">
             <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
               01 / Introduction
@@ -201,7 +201,7 @@ export default function HomePage() {
           </section>
 
           {/* Services */}
-          <section id="services" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+          <section id="services" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
               <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
@@ -269,7 +269,7 @@ export default function HomePage() {
           </section>
 
           {/* Our Work */}
-          <section id="work" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+          <section id="work" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
             <div className="mb-8">
             <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
               03 / Our Work
@@ -302,7 +302,7 @@ export default function HomePage() {
           </section>
 
           {/* Process */}
-          <section id="process" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+          <section id="process" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
             <div className="mb-8">
             <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
               04 / How We Work
@@ -315,7 +315,7 @@ export default function HomePage() {
           </section>
 
           {/* About */}
-          <section id="about" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+          <section id="about" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
             <div className="mb-8">
             <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
               05 / About
@@ -343,7 +343,7 @@ export default function HomePage() {
           </section>
 
           {/* Contact */}
-          <section id="contact" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+          <section id="contact" className="scroll-mt-24 max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
             <div className="paper-card rounded-xl p-7 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex flex-col gap-2 max-w-xl">
               <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">

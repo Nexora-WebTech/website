@@ -31,7 +31,7 @@ async function Gate({ children }: { children: ReactNode }) {
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-      <div className="dark paper-grain min-h-full flex-1 bg-surface text-on-surface">
+      <div className="paper-grain min-h-full flex-1 bg-surface text-on-surface">
         <header className="border-b border-outline-variant bg-surface/90 backdrop-blur">
           <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-4">
             <Link href="/admin" className="font-display text-[26px] leading-8 text-on-surface">

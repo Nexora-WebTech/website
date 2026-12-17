@@ -128,7 +128,7 @@ export default function PricingPage() {
 
                                 <div>
                                     <Link
-                                        href={`/?package=${pkg.id}#contact`}
+                                        href="/#contact"
                                         className="inline-flex items-center gap-1.5 font-body text-[14px] leading-5 font-medium hover:underline"
                                     >
                                         <span>Request quote</span>
