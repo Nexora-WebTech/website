@@ -27,6 +27,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // Client sign-in is Clerk's, on the portal. The header and footer link
+    // "Login" to /auth, so send it there (proxy.ts then moves /portal to the
+    // portal's own host in production).
+    return [
+      { source: "/auth", destination: "/portal", permanent: false },
+      { source: "/auth/:path*", destination: "/portal", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
