@@ -51,6 +51,8 @@ export const enquiries = pgTable(
     company: varchar("company", { length: 160 }),
     serviceInterest: varchar("service_interest", { length: 120 }),
     budget: varchar("budget", { length: 80 }),
+    // When the client wants it done, as they typed it ("within a month").
+    timeline: varchar("timeline", { length: 80 }),
     message: text("message").notNull(),
     marketingConsent: boolean("marketing_consent").default(false).notNull(),
     // Where the enquiry came from (e.g. "chatwoot") and its id there, so a

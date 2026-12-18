@@ -25,7 +25,7 @@ async function Enquiries() {
   return (
     <Card>
       {rows.length === 0 ? (
-        <Empty>No enquiries yet. New Chatwoot conversations (website chat and the support inbox) show up here.</Empty>
+        <Empty>No enquiries yet. Quote requests from the site and new Chatwoot conversations show up here.</Empty>
       ) : (
         <ul className="flex flex-col divide-y divide-outline-variant">
           {rows.map((e) => (
@@ -41,6 +41,16 @@ async function Enquiries() {
                   {formatDate(e.createdAt)}
                 </span>
               </div>
+              {(e.company || e.serviceInterest || e.budget || e.timeline) && (
+                <p className="text-on-surface-variant">
+                  {[
+                    e.company && `Company: ${e.company}`,
+                    e.serviceInterest && `Service: ${e.serviceInterest}`,
+                    e.budget && `Budget: ${e.budget}`,
+                    e.timeline && `Timing: ${e.timeline}`,
+                  ].filter(Boolean).join(" · ")}
+                </p>
+              )}
               <p className="whitespace-pre-wrap text-on-surface-variant">{e.message}</p>
               <form key={e.status} action={setEnquiryStatus} className="flex items-center gap-2">
                 <input type="hidden" name="enquiryId" value={e.id} />

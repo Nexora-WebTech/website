@@ -18,13 +18,16 @@ const WEBHOOK_RAW_PATH = /^\/api\/webhooks\/chatwoot\/[A-Za-z0-9_-]{32,128}$/;
 // The portal's JSON endpoint for client notes (checks the Clerk session,
 // origin and project ownership itself). Same rules as the webhook.
 const PORTAL_API_RAW_PATH = /^\/api\/portal\/messages$/;
+// The public "request a quote" endpoint (checks origin, input and a rate
+// limit itself). Same rules as the webhook.
+const QUOTE_API_RAW_PATH = /^\/api\/quote$/;
 
 function enforceRequestBoundary(request: NextRequest) {
   const isAction = request.method !== "GET" && request.method !== "HEAD";
   const path = rawPath(request.url);
   const isWebhook =
     request.method === "POST" &&
-    (WEBHOOK_RAW_PATH.test(path) || PORTAL_API_RAW_PATH.test(path)) &&
+    (WEBHOOK_RAW_PATH.test(path) || PORTAL_API_RAW_PATH.test(path) || QUOTE_API_RAW_PATH.test(path)) &&
     !request.headers.has("next-action") &&
     (request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json");
   if ((isAction || request.headers.has("next-action")) && !ADMIN_RAW_PATH.test(path) && !isWebhook) {
