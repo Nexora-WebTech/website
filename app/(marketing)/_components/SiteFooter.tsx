@@ -50,15 +50,23 @@ export function SiteFooter() {
               <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
                 Company
               </span>
+                <Link href="/register" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+                  Start an Enquiry
+                </Link>
                 <Link href="/#contact" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                   Contact
                 </Link>
                 <Link href="/#process" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                   How We Work
                 </Link>
-                <Link href="/auth" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
-                  Login / Sign up
-                </Link>
+                <a
+                    href="https://nexora.sabhya.vip/portal"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-body text-[14px] leading-5 text-on-surface hover:underline"
+                >
+                  Client Portal
+                </a>
               </div>
             </div>
 
