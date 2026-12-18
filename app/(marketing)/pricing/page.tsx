@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ArrowForwardIcon } from "../_components/Icons";
 import { SiteFooter } from "../_components/SiteFooter";
 import { SiteHeader } from "../_components/SiteHeader";
@@ -91,9 +92,12 @@ export default function PricingPage() {
                 <section className="max-w-[1240px] mx-auto px-4 md:px-8 pt-14 pb-20">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                         <div className="flex flex-col gap-2">
-              <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                06 / TRANSPARENT PRICING
-              </span>
+                            <div className="flex items-center gap-3">
+                <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+                  06 / TRANSPARENT PRICING
+                </span>
+                                <ThemeToggle />
+                            </div>
                             <h1 className="font-display text-[36px] sm:text-[48px] leading-[1.1] tracking-[-0.02em] font-medium text-on-surface">
                                 Starting packages, no guesswork.
                             </h1>
@@ -119,19 +123,17 @@ export default function PricingPage() {
                                     <div className="font-display text-[34px] leading-tight font-medium">
                                         {pkg.priceRange}
                                     </div>
-                                    <p
-                                        className={`font-body text-[15px] leading-6 ${pkg.mutedTextClass}`}
-                                    >
+                                    <p className={`font-body text-[15px] leading-6 ${pkg.mutedTextClass}`}>
                                         {pkg.description}
                                     </p>
                                 </div>
 
                                 <div>
                                     <Link
-                                        href={`/?package=${pkg.id}#contact`}
+                                        href={`/register?service=${pkg.id}`}
                                         className="inline-flex items-center gap-1.5 font-body text-[14px] leading-5 font-medium hover:underline"
                                     >
-                                        <span>Request quote</span>
+                                        <span>Request Quote</span>
                                         <ArrowForwardIcon className="w-4 h-4" />
                                     </Link>
                                 </div>

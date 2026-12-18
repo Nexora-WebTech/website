@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CloseIcon, MenuIcon, NorthEastIcon } from "./Icons";
 
+const PORTAL_URL = "https://nexora.sabhya.vip/portal";
+
 const NAV_ITEMS = [
   { label: "Home", href: "/#home", id: "home" },
   { label: "Services", href: "/#services", id: "services" },
@@ -28,12 +30,12 @@ const OBSERVED_SECTION_IDS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const isPricingPage = pathname === "/pricing";
-  const isAuthPage = pathname === "/auth";
+  const isRegisterPage = pathname === "/register";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
 
   useEffect(() => {
-    if (isPricingPage || isAuthPage) return;
+    if (isPricingPage || isRegisterPage) return;
 
     const sections = OBSERVED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
         (el): el is HTMLElement => el !== null
@@ -65,7 +67,7 @@ export function SiteHeader() {
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [isPricingPage, isAuthPage]);
+  }, [isPricingPage, isRegisterPage]);
 
   return (
       <header
@@ -73,7 +75,6 @@ export function SiteHeader() {
           className="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-outline-variant transition-colors duration-200"
       >
         <div className="max-w-[1240px] mx-auto px-4 md:px-8 h-20 flex items-center justify-between gap-6">
-          {/* Wordmark */}
           <Link
               href="/#home"
               className="flex items-baseline gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink rounded-sm"
@@ -86,10 +87,9 @@ export function SiteHeader() {
           </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
           <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
             {NAV_ITEMS.map((item) => {
-              const isActive = isAuthPage
+              const isActive = isRegisterPage
                   ? false
                   : isPricingPage
                       ? item.id === "pricing"
@@ -111,23 +111,21 @@ export function SiteHeader() {
             })}
           </nav>
 
-          {/* Right Actions & Mobile Menu Toggle */}
           <div className="flex items-center gap-3">
             <ThemeToggle />
 
-            <Link
-                href="/auth"
-                className={`hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-full border font-body text-[14px] leading-5 font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${
-                    isAuthPage
-                        ? "border-ink bg-surface-container text-on-surface"
-                        : "border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container"
-                }`}
+            <a
+                href={PORTAL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container font-body text-[14px] leading-5 font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
             >
-              Login / Sign up
-            </Link>
+              <span>Client Portal</span>
+              <NorthEastIcon className="w-4 h-4" />
+            </a>
 
             <Link
-                href="/#contact"
+                href="/register"
                 className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               <span>Start a Project</span>
@@ -151,7 +149,6 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Mobile Dropdown Drawer */}
         {mobileMenuOpen && (
             <div
                 id="mobile-menu"
@@ -159,7 +156,7 @@ export function SiteHeader() {
             >
               <nav aria-label="Mobile navigation" className="flex flex-col gap-4">
                 {NAV_ITEMS.map((item) => {
-                  const isActive = isAuthPage
+                  const isActive = isRegisterPage
                       ? false
                       : isPricingPage
                           ? item.id === "pricing"
@@ -177,15 +174,18 @@ export function SiteHeader() {
                       </Link>
                   );
                 })}
-                <Link
-                    href="/auth"
+                <a
+                    href={PORTAL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="mt-2 inline-flex items-center justify-center px-6 py-3 rounded-full bg-surface border border-outline-variant text-on-surface font-body text-[14px] leading-5 font-medium"
+                    className="mt-2 inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-full bg-surface border border-outline-variant text-on-surface font-body text-[14px] leading-5 font-medium"
                 >
-                  Login / Sign up
-                </Link>
+                  <span>Client Portal</span>
+                  <NorthEastIcon className="w-4 h-4" />
+                </a>
                 <Link
-                    href="/#contact"
+                    href="/register"
                     onClick={() => setMobileMenuOpen(false)}
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold"
                 >
