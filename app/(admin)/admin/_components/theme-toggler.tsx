@@ -1,26 +1,49 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "nexora-theme";
 
-export function ThemeToggle() {
-    const [isDark, setIsDark] = useState(false);
+function applyStoredTheme() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const prefersDark =
+        saved === "dark" ||
+        (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", prefersDark);
+}
 
-    useEffect(() => {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        const prefersDark =
-            saved === "dark" ||
-            (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.classList.toggle("dark", prefersDark);
-        setIsDark(prefersDark);
-    }, []);
+function subscribeTheme(callback: () => void) {
+    const observer = new MutationObserver(callback);
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+}
+
+function getThemeSnapshot() {
+    return document.documentElement.classList.contains("dark");
+}
+
+function getServerSnapshot() {
+    return false;
+}
+
+export function ThemeToggle() {
+    // Read the theme from <html>'s class (set before paint by the inline
+    // script in app/layout.tsx) instead of mirroring it into state.
+    const isDark = useSyncExternalStore(
+        subscribeTheme,
+        getThemeSnapshot,
+        getServerSnapshot
+    );
+
+    useLayoutEffect(applyStoredTheme, []);
 
     const handleToggle = () => {
         const next = !isDark;
         document.documentElement.classList.toggle("dark", next);
         localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
-        setIsDark(next);
     };
 
     return (

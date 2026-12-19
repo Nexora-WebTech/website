@@ -46,6 +46,13 @@ type Payload = {
   inbox?: { name?: string };
 };
 
+/** True for no-reply and other machine addresses (noreply@, mailer-daemon@, …). */
+export function isAutomatedSender(email: string): boolean {
+  const local = email.toLowerCase().split("@")[0] ?? "";
+  if (!email.includes("@")) return false;
+  return /(^|[-_.+])(no-?reply|do-?not-?reply|mailer-daemon|postmaster|bounces?|notifications?)([-_.+]|$)/.test(local);
+}
+
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 /**
@@ -70,6 +77,9 @@ export async function recordChatwootEvent(p: Payload): Promise<"recorded" | "ign
     return "ignored";
   }
   if (!Number.isInteger(conversationId) || !message) return "ignored";
+  // Automated mail that reaches the support inbox (Google, newsletters,
+  // receipts) isn't an enquiry.
+  if (isAutomatedSender(clip(sender?.email, 320))) return "ignored";
 
   const rows = await getDatabase()
     .insert(enquiries)

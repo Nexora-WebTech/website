@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { listEnquiries } from "@/lib/data-access/admin";
 
-import { setEnquiryStatus } from "../actions";
+import { deleteEnquiry, setEnquiryStatus } from "../actions";
 import { Card, Empty, Loading, Pill, formatDate, ghostButtonClass, inputClass } from "../_components/ui";
 
 const STATUSES = ["new", "contacted", "qualified", "won", "lost"] as const;
@@ -29,9 +29,9 @@ async function Enquiries() {
       ) : (
         <ul className="flex flex-col divide-y divide-outline-variant">
           {rows.map((e) => (
-            <li key={e.id} className="flex flex-col gap-2 py-3 font-body text-[14px]">
+            <li key={e.id} className="flex min-w-0 flex-col gap-2 py-3 font-body text-[14px]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>
+                <span className="min-w-0 break-words [overflow-wrap:anywhere]">
                   <span className="font-medium">{e.name}</span>
                   {e.email && <span className="text-on-surface-variant"> · {e.email}</span>}
                   {e.phone && <span className="text-on-surface-variant"> · {e.phone}</span>}
@@ -51,7 +51,7 @@ async function Enquiries() {
                   ].filter(Boolean).join(" · ")}
                 </p>
               )}
-              <p className="whitespace-pre-wrap text-on-surface-variant">{e.message}</p>
+              <p className="max-h-60 overflow-y-auto whitespace-pre-wrap break-words text-on-surface-variant [overflow-wrap:anywhere]">{e.message}</p>
               <form key={e.status} action={setEnquiryStatus} className="flex items-center gap-2">
                 <input type="hidden" name="enquiryId" value={e.id} />
                 <select name="status" defaultValue={e.status} aria-label="Status" className={`${inputClass} w-auto py-1`}>
@@ -59,6 +59,14 @@ async function Enquiries() {
                 </select>
                 <button className={ghostButtonClass}>Update</button>
               </form>
+              <details className="text-on-surface-variant">
+                <summary className="cursor-pointer select-none">Delete…</summary>
+                <form action={deleteEnquiry} className="mt-2 flex items-center gap-2">
+                  <input type="hidden" name="enquiryId" value={e.id} />
+                  <span>Delete this enquiry and its notes? This can&apos;t be undone.</span>
+                  <button className={ghostButtonClass} aria-label={`Yes, delete the enquiry from ${e.name}`}>Yes, delete</button>
+                </form>
+              </details>
             </li>
           ))}
         </ul>

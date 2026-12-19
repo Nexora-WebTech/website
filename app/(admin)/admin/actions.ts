@@ -222,6 +222,20 @@ export async function setEnquiryStatus(form: FormData) {
   revalidatePath("/admin");
 }
 
+export async function deleteEnquiry(form: FormData) {
+  await requireAdmin();
+  const input = z.object({ enquiryId: id }).parse(fields(form));
+  const db = getDatabase();
+  const [row] = await db.select({ name: enquiries.name, email: enquiries.email }).from(enquiries).where(eq(enquiries.id, input.enquiryId));
+  if (!row) return;
+  // Notes go with it (cascade); a project made from it keeps existing and
+  // just loses the link (set null).
+  await db.delete(enquiries).where(eq(enquiries.id, input.enquiryId));
+  await audit("enquiry.deleted", "enquiry", input.enquiryId, `${row.name} <${row.email}>`);
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin");
+}
+
 export async function markPaymentPaid(form: FormData) {
   await requireAdmin();
   const input = z.object({ paymentId: id, projectId: id }).parse(fields(form));

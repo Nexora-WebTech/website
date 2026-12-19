@@ -1,7 +1,6 @@
 "use client";
 
-import Script from "next/script";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 // Customer-support chat, served by the team's Chatwoot (set up by Nguyen).
 // The website token is public by design: it only identifies the inbox.
@@ -28,7 +27,44 @@ declare global {
   }
 }
 
+let loading: Promise<void> | null = null;
+
+export function loadChat(): Promise<void> {
+  if (window.$chatwoot?.hasLoaded) return Promise.resolve();
+  loading ??= new Promise<void>((resolve, reject) => {
+    window.addEventListener("chatwoot:ready", () => resolve(), { once: true });
+    const script = document.createElement("script");
+    script.src = `${CHATWOOT_URL}/packs/js/sdk.js`;
+    script.async = true;
+    script.onload = () => {
+      window.chatwootSettings = { position: "right", type: "standard", launcherTitle: "", darkMode: siteScheme() };
+      window.chatwootSDK?.run({ websiteToken: WEBSITE_TOKEN, baseUrl: CHATWOOT_URL });
+    };
+    script.onerror = () => {
+      script.remove();
+      loading = null;
+      reject(new Error("The chat could not be loaded"));
+    };
+    document.body.appendChild(script);
+  });
+  return loading;
+}
+
+export async function openChat() {
+  await loadChat();
+  window.$chatwoot?.toggle("open");
+}
+
 export function ChatWidget() {
+  const [ready, setReady] = useState(() => typeof window !== "undefined" && Boolean(window.$chatwoot?.hasLoaded));
+  const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    const onReady = () => setReady(true);
+    window.addEventListener("chatwoot:ready", onReady);
+    return () => window.removeEventListener("chatwoot:ready", onReady);
+  }, []);
+
   // Keep the chat window in step with the site's theme toggle.
   useEffect(() => {
     const sync = () => {
@@ -47,15 +83,27 @@ export function ChatWidget() {
     return () => observer.disconnect();
   }, []);
 
+  if (ready) return null;
+
   return (
-    <Script
-      id="chatwoot-sdk"
-      src={`${CHATWOOT_URL}/packs/js/sdk.js`}
-      strategy="lazyOnload"
-      onLoad={() => {
-        window.chatwootSettings = { position: "right", type: "standard", launcherTitle: "", darkMode: siteScheme() };
-        window.chatwootSDK?.run({ websiteToken: WEBSITE_TOKEN, baseUrl: CHATWOOT_URL });
+    <button
+      type="button"
+      aria-label="Open chat"
+      disabled={opening}
+      onPointerEnter={() => void loadChat().catch(() => {})}
+      onClick={() => {
+        setOpening(true);
+        openChat()
+          .catch(() => {
+            window.location.href = "mailto:nexorawebtechsupport@gmail.com";
+          })
+          .finally(() => setOpening(false));
       }}
-    />
+      className="fixed bottom-5 right-5 z-50 inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" />
+      </svg>
+    </button>
   );
 }
