@@ -15,11 +15,11 @@ async function runMigrations() {
     await migrate(drizzle(pool), { migrationsFolder: path.join(process.cwd(), "drizzle") });
     console.log("Database migrations are up to date.");
   } catch (error) {
-    // Keep the public site up; admin pages will show the database error.
     logError("Database migration failed:", error);
-  } finally {
-    await pool.end();
+    await pool.end().catch(() => {});
+    process.exit(1);
   }
+  await pool.end();
 }
 
 redactDatabaseErrorsInConsole();
