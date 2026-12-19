@@ -288,7 +288,7 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {WORK_ITEMS.map((item) => (
-                  <article key={item.title} className="paper-card-hover rounded-lg p-6 flex flex-col justify-between gap-4 border border-outline-variant">
+                  <article key={item.title} className="paper-card-hover bg-surface-container-low rounded-lg p-6 flex flex-col justify-between gap-4 border border-outline-variant">
                     <div className="flex flex-col gap-2">
                   <span className="font-label text-[11px] leading-4 tracking-[0.08em] uppercase text-on-surface-variant">
                     BY {item.author}
