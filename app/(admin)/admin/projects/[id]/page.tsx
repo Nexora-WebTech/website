@@ -262,7 +262,7 @@ async function Project({ params }: { params: PageProps<"/admin/projects/[id]">["
 
       <Card title="Delete project">
         <p className="mb-3 font-body text-[13px] text-on-surface-variant">
-          Permanently deletes this project with its updates, tasks, files, portal messages and payments. Costs linked to it are kept but unlinked. This can&apos;t be undone.
+          Permanently deletes this project with its updates, tasks, files, portal messages and unpaid payments. Costs linked to it are kept but unlinked. This can&apos;t be undone. A project with paid payments can&apos;t be deleted: mark it completed or cancelled instead.
         </p>
         <form action={deleteProject} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="projectId" value={project.id} />

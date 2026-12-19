@@ -83,13 +83,28 @@ export async function deleteProject(form: FormData) {
   if (!project) throw new Error("Project not found");
   // Typing the name guards against deleting the wrong project by a stray click.
   if (input.confirm !== project.name.trim()) throw new Error("Type the project's exact name to delete it.");
-  await db.transaction(async (tx) => {
-    // Payments block the delete (onDelete: restrict), so they go first. Updates, tasks,
+  const summary = await db.transaction(async (tx) => {
+    const rows = await tx
+      .select({ status: payments.status, amount: payments.amount, currency: payments.currency })
+      .from(payments)
+      .where(eq(payments.projectId, input.projectId))
+      .for("update");
+    if (rows.some((p) => p.status === "paid")) {
+      throw new Error("This project has paid payments, so deleting it would remove revenue. Mark it completed or cancelled instead.");
+    }
+    // Payments block the delete (onDelete: restrict), so the unpaid ones go first. Updates, tasks,
     // files and portal messages cascade; linked expenses stay, unlinked (set null).
     await tx.delete(payments).where(eq(payments.projectId, input.projectId));
     await tx.delete(projects).where(eq(projects.id, input.projectId));
+    const totals = new Map<string, { count: number; cents: number }>();
+    for (const p of rows) {
+      const key = `${p.status} ${p.currency}`;
+      const t = totals.get(key) ?? { count: 0, cents: 0 };
+      totals.set(key, { count: t.count + 1, cents: t.cents + Math.round(Number(p.amount) * 100) });
+    }
+    return [...totals].map(([key, t]) => `${key} ${(t.cents / 100).toFixed(2)} (${t.count})`).join(", ");
   });
-  await audit("project.deleted", "project", input.projectId, project.name);
+  await audit("project.deleted", "project", input.projectId, `${project.name}; payments deleted: ${summary || "none"}`);
   revalidatePath("/admin", "layout");
   redirect("/admin");
 }
