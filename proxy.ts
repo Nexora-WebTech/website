@@ -14,7 +14,7 @@ import { hostRedirect } from "@/lib/routing/portal-host";
 const ADMIN_RAW_PATH = /^\/admin(?:\/[A-Za-z0-9_-]+)*\/?$/;
 // Inbound webhooks: exact raw paths, JSON only, never a Server Action. Route
 // handlers don't run Server Actions, and each checks its own secret.
-const WEBHOOK_RAW_PATH = /^\/api\/webhooks\/chatwoot\/[A-Za-z0-9_-]{32,128}$/;
+const WEBHOOK_RAW_PATH = /^\/api\/webhooks\/chatwoot(?:\/[A-Za-z0-9_-]{32,128})?$/;
 // The portal's JSON endpoint for client notes (checks the Clerk session,
 // origin and project ownership itself). Same rules as the webhook.
 const PORTAL_API_RAW_PATH = /^\/api\/portal\/messages$/;
