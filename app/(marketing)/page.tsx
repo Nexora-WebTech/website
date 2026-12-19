@@ -84,25 +84,32 @@ const SERVICES: ServiceCardItem[] = [
 
 const WORK_ITEMS = [
   {
-    category: "WEB PLATFORM",
-    title: "Client & Project Operations Portal",
+    author: "SABHYA",
+    title: "sabhya.me",
     summary:
-        "A structured workspace for tracking deliverables, project milestones, and team updates in one place.",
-    outcome: "Clearer status visibility",
+        "A personal portfolio and digital home built to showcase experiments, shipped apps, and ongoing work. Designed with a clean, fast layout that keeps the focus straight on the projects.",
+    href: "https://sabhya.me",
   },
   {
-    category: "COMMERCE EXPERIENCE",
-    title: "Direct-to-Customer Storefront",
+    author: "SABHYA",
+    title: "PancakeSlicer",
     summary:
-        "Fast product browsing, clean category filtering, and a straightforward checkout flow tailored to mobile buyers.",
-    outcome: "Faster page interactions",
+        "A live web app built for speed and simplicity, turning a playful concept into a responsive interactive experience. Check it out directly in the browser with no setup required.",
+    href: "https://free-pancake.apps.sabhya.me",
   },
   {
-    category: "INTERFACE SYSTEM",
-    title: "Modular Design & Component Kit",
+    author: "MADHAV",
+    title: "Post Bounce",
     summary:
-        "Reusable layout blocks, typography scales, and interactive states built so new pages stay consistent.",
-    outcome: "Consistent UI across screens",
+        "First-prize winning browser game from Hack Club Haven Muzaffarpur, co-built in a fast-paced game jam. Focused on tight physics, crisp controls, and quick replayability.",
+    href: "https://mithilagames.com/?item=game-post-bounce",
+  },
+  {
+    author: "MADHAV",
+    title: "ULTRON",
+    summary:
+        "An interactive cognitive-thinking and argumentation quiz app powered by HTML, CSS, Vanilla JavaScript, and the Gemini API. Built to challenge reasoning with instant, dynamic feedback.",
+    href: "https://github.com/vsmadhav-dev/ULTRON",
   },
 ];
 
@@ -275,16 +282,16 @@ export default function HomePage() {
               03 / Our Work
             </span>
               <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface mt-1">
-                Selected focus areas
+                Our Work, the projects made by our team members.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {WORK_ITEMS.map((item) => (
-                  <article key={item.title} className="paper-card rounded-lg p-6 flex flex-col justify-between gap-4">
+                  <article key={item.title} className="paper-card-hover bg-surface-container-low rounded-lg p-6 flex flex-col justify-between gap-4 border border-outline-variant">
                     <div className="flex flex-col gap-2">
                   <span className="font-label text-[11px] leading-4 tracking-[0.08em] uppercase text-on-surface-variant">
-                    {item.category}
+                    BY {item.author}
                   </span>
                       <h3 className="font-title text-[18px] leading-6 font-semibold text-on-surface">
                         {item.title}
@@ -293,9 +300,15 @@ export default function HomePage() {
                         {item.summary}
                       </p>
                     </div>
-                    <span className="font-label text-[12px] leading-4 text-on-surface">
-                  {item.outcome}
-                </span>
+                    <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex w-fit items-center gap-1.5 font-body text-[14px] leading-5 font-medium text-on-surface hover:underline"
+                    >
+                      <span>Go to project</span>
+                      <ArrowForwardIcon className="w-4 h-4" />
+                    </a>
                   </article>
               ))}
             </div>
