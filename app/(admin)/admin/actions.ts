@@ -10,6 +10,7 @@ import { getDatabase } from "@/lib/db/client";
 import { auditEvents, clients, enquiries, expenses, payments, portalMessages, projectFiles, projectStages, projectTasks, projectUpdates, projects } from "@/lib/db/schema";
 import { clerkConfigured } from "@/lib/auth/portal";
 import { createPortalUser, deletePortalUser } from "@/lib/integrations/clerk";
+import { pgCode } from "@/lib/log";
 
 // Every action re-checks access: a protected page doesn't protect the
 // actions it renders (see docs/architecture.md, Security rules).
@@ -25,6 +26,22 @@ const status = z.enum(["planned", "active", "paused", "completed", "cancelled"])
 
 function fields(form: FormData) {
   return Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
+}
+
+async function explainConstraintErrors<T>(run: () => Promise<T>, messages: { "23503"?: string; "23505"?: string }): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    const code = pgCode(error);
+    const message = code === "23503" || code === "23505" ? messages[code] : undefined;
+    if (message) throw new Error(message);
+    throw error;
+  }
+}
+
+async function projectExists(projectId: string) {
+  const [row] = await getDatabase().select({ id: projects.id }).from(projects).where(eq(projects.id, projectId));
+  return Boolean(row);
 }
 
 async function audit(action: string, subjectType: string, subjectId: string, details?: string) {
@@ -170,7 +187,8 @@ export async function recordPayment(form: FormData) {
     })
     .parse(fields(form));
   const paidAt = input.status === "paid" ? (input.paidAt ? new Date(`${input.paidAt}T12:00:00Z`) : new Date()) : null;
-  const [row] = await getDatabase()
+  if (!(await projectExists(input.projectId))) throw new Error("Project not found");
+  const [row] = await explainConstraintErrors(() => getDatabase()
     .insert(payments)
     .values({
       projectId: input.projectId,
@@ -182,7 +200,10 @@ export async function recordPayment(form: FormData) {
       status: input.status,
       paidAt,
     })
-    .returning({ id: payments.id });
+    .returning({ id: payments.id }), {
+    "23503": "Project not found",
+    "23505": "A payment with this provider and reference is already recorded.",
+  });
   await audit("payment.recorded", "payment", row.id, `${input.currency} ${input.amount}`);
   revalidatePath(`/admin/projects/${input.projectId}`);
   revalidatePath("/admin");
@@ -200,7 +221,8 @@ export async function addExpense(form: FormData) {
       incurredOn: day,
     })
     .parse(fields(form));
-  const [row] = await getDatabase()
+  if (input.projectId && !(await projectExists(input.projectId))) throw new Error("Project not found");
+  const [row] = await explainConstraintErrors(() => getDatabase()
     .insert(expenses)
     .values({
       description: input.description,
@@ -210,7 +232,7 @@ export async function addExpense(form: FormData) {
       projectId: input.projectId ?? null,
       ...(input.incurredOn ? { incurredOn: input.incurredOn } : {}),
     })
-    .returning({ id: expenses.id });
+    .returning({ id: expenses.id }), { "23503": "Project not found" });
   await audit("expense.added", "expense", row.id, `${input.currency} ${input.amount}`);
   revalidatePath("/admin/expenses");
   revalidatePath("/admin");
@@ -321,11 +343,16 @@ export async function addTask(form: FormData) {
   await requireAdmin();
   const input = z.object({ projectId: id, stageId: id, label: text(200).min(1, "Describe the task") }).parse(fields(form));
   const db = getDatabase();
+  if (!(await projectExists(input.projectId))) throw new Error("Project not found");
+  const [stage] = await db.select({ id: projectStages.id }).from(projectStages).where(eq(projectStages.id, input.stageId));
+  if (!stage) throw new Error("Stage not found");
   const [{ next }] = await db
     .select({ next: sql<number>`coalesce(max(${projectTasks.position}), 0) + 1` })
     .from(projectTasks)
     .where(and(eq(projectTasks.projectId, input.projectId), eq(projectTasks.stageId, input.stageId)));
-  await db.insert(projectTasks).values({ projectId: input.projectId, stageId: input.stageId, label: input.label, position: next });
+  await explainConstraintErrors(() => db.insert(projectTasks).values({ projectId: input.projectId, stageId: input.stageId, label: input.label, position: next }), {
+    "23503": "That project or stage no longer exists.",
+  });
   revalidatePath(`/admin/projects/${input.projectId}`);
 }
 
