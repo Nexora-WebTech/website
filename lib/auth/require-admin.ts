@@ -1,7 +1,5 @@
 import "server-only";
 
-import { createHash, timingSafeEqual } from "node:crypto";
-
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -21,15 +19,11 @@ import { notFound } from "next/navigation";
  */
 export async function requireAdmin(): Promise<void> {
   if (process.env.ADMIN_ENABLED !== "true") notFound();
-  const secret = process.env.ADMIN_PROXY_SECRET;
-  if (!secret) return;
-  const given = (await headers()).get("x-admin-proxy-secret") ?? "";
-  if (!sameSecret(given, secret)) notFound();
-}
-
-function sameSecret(given: string, expected: string) {
-  const digest = (v: string) => createHash("sha256").update(v).digest();
-  return timingSafeEqual(digest(given), digest(expected)) && given.length === expected.length;
+  const allowed = (process.env.ADMIN_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  if (!allowed.length) return;
+  const h = await headers();
+  const host = (h.get("x-forwarded-host")?.split(",")[0] ?? h.get("host") ?? "").trim().toLowerCase();
+  if (!allowed.includes(host)) notFound();
 }
 
 const PROTECTION_COOKIE = /(?:^|;\s*)_orchard_protection(?:_[0-9a-f]{32})?=([^;]+)/g;
