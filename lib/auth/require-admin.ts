@@ -1,5 +1,8 @@
 import "server-only";
 
+import { createHash, timingSafeEqual } from "node:crypto";
+
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 /**
@@ -18,4 +21,27 @@ import { notFound } from "next/navigation";
  */
 export async function requireAdmin(): Promise<void> {
   if (process.env.ADMIN_ENABLED !== "true") notFound();
+  const secret = process.env.ADMIN_PROXY_SECRET;
+  if (!secret) return;
+  const given = (await headers()).get("x-admin-proxy-secret") ?? "";
+  if (!sameSecret(given, secret)) notFound();
+}
+
+function sameSecret(given: string, expected: string) {
+  const digest = (v: string) => createHash("sha256").update(v).digest();
+  return timingSafeEqual(digest(given), digest(expected)) && given.length === expected.length;
+}
+
+const PROTECTION_COOKIE = /(?:^|;\s*)_orchard_protection(?:_[0-9a-f]{32})?=([^;]+)/g;
+
+export async function adminActor(): Promise<string | null> {
+  const cookie = (await headers()).get("cookie") ?? "";
+  const subjects = new Set<string>();
+  for (const [, token] of cookie.matchAll(PROTECTION_COOKIE)) {
+    try {
+      const payload = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as { sub?: unknown };
+      if (typeof payload.sub === "string" && /^[A-Za-z0-9-]{1,36}$/.test(payload.sub)) subjects.add(payload.sub);
+    } catch {}
+  }
+  return subjects.size === 1 ? [...subjects][0] : null;
 }

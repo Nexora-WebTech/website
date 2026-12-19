@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { adminActor, requireAdmin } from "@/lib/auth/require-admin";
 import { getDatabase } from "@/lib/db/client";
 import { auditEvents, clients, enquiries, expenses, payments, portalMessages, projectFiles, projectStages, projectTasks, projectUpdates, projects } from "@/lib/db/schema";
 import { clerkConfigured } from "@/lib/auth/portal";
@@ -28,7 +28,7 @@ function fields(form: FormData) {
 }
 
 async function audit(action: string, subjectType: string, subjectId: string, details?: string) {
-  await getDatabase().insert(auditEvents).values({ action, subjectType, subjectId, details: details ?? null });
+  await getDatabase().insert(auditEvents).values({ actorId: await adminActor(), action, subjectType, subjectId, details: details ?? null });
 }
 
 export async function createProject(form: FormData) {
