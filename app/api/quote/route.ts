@@ -1,5 +1,5 @@
 import { logError } from "@/lib/log";
-import { quoteSchema, rateLimited, recordQuoteRequest, type QuoteFields } from "@/lib/quote";
+import { ipRateLimited, quoteSchema, recordQuoteRequest, submissionRateLimited, type QuoteFields } from "@/lib/quote";
 
 /**
  * "Request a quote" form → admin Enquiries + a Slack alert.
@@ -25,8 +25,7 @@ import { quoteSchema, rateLimited, recordQuoteRequest, type QuoteFields } from "
 export async function POST(request: Request) {
   if (!sameOriginHost(request)) return fail(403, "Forbidden");
 
-  const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
-  if (rateLimited(ip)) return fail(429, "Too many requests. Please try again in a few minutes.");
+  if (ipRateLimited(request.headers)) return fail(429, TOO_MANY);
 
   const raw = await request.text();
   if (raw.length > 32 * 1024) return fail(413, "Too large");
@@ -49,6 +48,7 @@ export async function POST(request: Request) {
 
   // Bots fill every field; pretend it worked so they don't retry.
   if (parsed.data.website?.trim()) return Response.json({ ok: true });
+  if (submissionRateLimited(parsed.data.email)) return fail(429, TOO_MANY);
 
   try {
     await recordQuoteRequest(parsed.data);
@@ -59,6 +59,7 @@ export async function POST(request: Request) {
   return Response.json({ ok: true });
 }
 
+const TOO_MANY = "Too many requests. Please try again in a few minutes.";
 const fail = (status: number, error: string) => Response.json({ ok: false, error }, { status });
 
 // Same-origin only. Compare hosts, not full origins: behind the TLS proxy the
