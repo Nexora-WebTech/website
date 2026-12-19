@@ -369,7 +369,10 @@ export default function HomePage() {
                   Reach out at nexorawebtechsupport@gmail.com or open the chat helper to share what you have in mind.
                 </p>
               </div>
-              <ChatCta />
+              <ChatCta className="inline-flex w-fit shrink-0 items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+                <span>Start a conversation</span>
+                <NorthEastIcon className="w-4 h-4" />
+              </ChatCta>
             </div>
           </section>
         </main>
