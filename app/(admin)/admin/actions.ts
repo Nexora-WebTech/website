@@ -241,12 +241,12 @@ export async function deleteEnquiry(form: FormData) {
   await requireAdmin();
   const input = z.object({ enquiryId: id }).parse(fields(form));
   const db = getDatabase();
-  const [row] = await db.select({ name: enquiries.name, email: enquiries.email }).from(enquiries).where(eq(enquiries.id, input.enquiryId));
+  const [row] = await db.select({ id: enquiries.id }).from(enquiries).where(eq(enquiries.id, input.enquiryId));
   if (!row) return;
   // Notes go with it (cascade); a project made from it keeps existing and
   // just loses the link (set null).
   await db.delete(enquiries).where(eq(enquiries.id, input.enquiryId));
-  await audit("enquiry.deleted", "enquiry", input.enquiryId, `${row.name} <${row.email}>`);
+  await audit("enquiry.deleted", "enquiry", input.enquiryId);
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
 }
@@ -389,7 +389,7 @@ export async function grantPortalAccess(form: FormData) {
   const [taken] = await db.select({ id: clients.id }).from(clients).where(eq(clients.clerkUserId, clerkUserId));
   if (taken) throw new Error("That Clerk user is already linked to another client.");
   await db.update(clients).set({ clerkUserId, email: client.email ?? input.email }).where(eq(clients.id, client.id));
-  await audit("portal.granted", "client", client.id, input.email);
+  await audit("portal.granted", "client", client.id, clerkUserId);
   revalidatePath(`/admin/clients/${client.id}`);
   revalidatePath("/admin/clients");
 }
