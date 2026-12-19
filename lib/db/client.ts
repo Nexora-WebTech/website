@@ -4,6 +4,7 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
 import { getServerEnvironment } from "@/lib/env";
+import { logError } from "@/lib/log";
 
 import * as schema from "./schema";
 
@@ -33,7 +34,7 @@ export function getDatabase(): Database {
   // pg reports that as an "error" event on the pool; without a listener Node
   // treats it as unhandled and the whole server process exits.
   pool.on("error", (error) => {
-    console.error("PostgreSQL pool error on an idle client:", error);
+    logError("PostgreSQL pool error on an idle client:", error);
   });
 
   const database = drizzle(pool, { schema });

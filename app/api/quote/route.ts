@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log";
 import { quoteSchema, rateLimited, recordQuoteRequest, type QuoteFields } from "@/lib/quote";
 
 /**
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
   try {
     await recordQuoteRequest(parsed.data);
   } catch (error) {
-    console.error("quote request failed:", error);
+    logError("quote request failed:", error);
     return fail(500, "Something went wrong on our side. Please try again, or email nexorawebtechsupport@gmail.com.");
   }
   return Response.json({ ok: true });

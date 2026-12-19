@@ -6,6 +6,8 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 
+import { logError, redactDatabaseErrorsInConsole } from "./lib/log";
+
 async function runMigrations() {
   if (!process.env.DATABASE_URL) return;
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
@@ -14,10 +16,11 @@ async function runMigrations() {
     console.log("Database migrations are up to date.");
   } catch (error) {
     // Keep the public site up; admin pages will show the database error.
-    console.error("Database migration failed:", error);
+    logError("Database migration failed:", error);
   } finally {
     await pool.end();
   }
 }
 
+redactDatabaseErrorsInConsole();
 await runMigrations();

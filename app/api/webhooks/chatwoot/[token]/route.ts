@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log";
 import { checkSignature, recordChatwootEvent, validWebhookToken } from "@/lib/integrations/chatwoot";
 
 // Chatwoot → admin enquiries. The secret is the last URL segment, set in
@@ -25,7 +26,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/webh
     const result = await recordChatwootEvent(payload as Parameters<typeof recordChatwootEvent>[0]);
     return Response.json({ ok: true, result });
   } catch (error) {
-    console.error("Chatwoot webhook failed:", error);
+    logError("Chatwoot webhook failed:", error);
     return new Response("Error", { status: 500 });
   }
 }

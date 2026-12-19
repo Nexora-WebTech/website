@@ -1,5 +1,7 @@
 import "server-only";
 
+import { logError } from "@/lib/log";
+
 /**
  * Posts a short alert to Slack through Pulse (POST /notify). Quietly does
  * nothing when PULSE_NOTIFY_URL / PULSE_NOTIFY_TOKEN aren't set (local dev,
@@ -19,6 +21,6 @@ export async function notifyTeam(title: string, lines: string[]): Promise<void> 
     });
     if (!res.ok) console.error(`notifyTeam: Pulse answered ${res.status}`);
   } catch (error) {
-    console.error("notifyTeam failed:", (error as Error).message);
+    logError("notifyTeam failed:", error);
   }
 }
