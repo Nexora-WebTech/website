@@ -94,7 +94,7 @@ const WORK_ITEMS = [
     author: "SABHYA",
     title: "PancakeSlicer",
     summary:
-        "A live web app built for speed and simplicity, turning a playful concept into a responsive interactive experience. Check it out directly in the browser with no setup required.",
+        "A self-hosted, non-planar 3D printing slicer with a web UI, built on the OrcaSlicer engine. Sabhya is a major contributor to the open-source project, and this is a live instance you can try in the browser.",
     href: "https://free-pancake.apps.sabhya.me",
   },
   {
