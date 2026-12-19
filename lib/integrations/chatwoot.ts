@@ -2,35 +2,63 @@ import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-
 import { getDatabase } from "@/lib/db/client";
 import { enquiries } from "@/lib/db/schema";
+import { logError } from "@/lib/log";
 
-/** Constant-time check of the secret in the webhook URL. */
+/** Constant-time check of the webhook secret (URL segment or header). */
 export function validWebhookToken(token: string): boolean {
   const expected = process.env.CHATWOOT_WEBHOOK_TOKEN ?? "";
   if (expected.length < 32 || token.length !== expected.length) return false;
   return timingSafeEqual(Buffer.from(token), Buffer.from(expected));
 }
 
+const MAX_SIGNATURE_AGE_S = 5 * 60;
+
 /**
  * Optional second check: Chatwoot's webhook signing secret
  * (CHATWOOT_WEBHOOK_SECRET). Returns "unset" when no secret is configured.
- * Accepts X-Chatwoot-Signature as HMAC-SHA256 over "<timestamp>.<body>"
- * (or the bare body), hex, with or without a "sha256=" prefix.
+ * Chatwoot sends X-Chatwoot-Timestamp (unix seconds) and X-Chatwoot-Signature,
+ * "sha256=" + hex HMAC-SHA256 over "<timestamp>.<body>". A signature older
+ * (or further ahead) than 5 minutes is "stale", so a captured delivery can't
+ * be replayed later.
  */
-export function checkSignature(body: string, headers: Headers): "unset" | "valid" | "invalid" {
+export function checkSignature(body: string, headers: Headers, now = Date.now()): "unset" | "valid" | "invalid" | "stale" {
   const secret = process.env.CHATWOOT_WEBHOOK_SECRET ?? "";
   if (!secret) return "unset";
   const sig = (headers.get("x-chatwoot-signature") ?? "").replace(/^sha256=/i, "").trim().toLowerCase();
-  if (!/^[0-9a-f]{64}$/.test(sig)) return "invalid";
-  const ts = headers.get("x-chatwoot-timestamp") ?? "";
-  const given = Buffer.from(sig, "hex");
-  for (const signed of ts ? [`${ts}.${body}`, body] : [body]) {
-    const want = createHmac("sha256", secret).update(signed).digest();
-    if (timingSafeEqual(want, given)) return "valid";
+  const ts = (headers.get("x-chatwoot-timestamp") ?? "").trim();
+  if (!/^[0-9a-f]{64}$/.test(sig) || !/^\d{1,12}$/.test(ts)) return "invalid";
+  const want = createHmac("sha256", secret).update(`${ts}.${body}`).digest();
+  if (!timingSafeEqual(want, Buffer.from(sig, "hex"))) return "invalid";
+  return Math.abs(Math.floor(now / 1000) - Number(ts)) > MAX_SIGNATURE_AGE_S ? "stale" : "valid";
+}
+
+export async function handleChatwootWebhook(request: Request, tokenVerified: boolean): Promise<Response> {
+  const body = await request.text();
+  if (body.length > 256 * 1024) return new Response("Too large", { status: 413 });
+  const signature = checkSignature(body, request.headers);
+  if (signature !== "unset") console.info(`Chatwoot webhook signature: ${signature}`);
+  if (!tokenVerified && signature !== "valid") return new Response("Not found", { status: 404 });
+  if (signature !== "valid" && signature !== "unset" && process.env.CHATWOOT_ENFORCE_SIGNATURE === "true") {
+    return new Response("Bad signature", { status: 401 });
   }
-  return "invalid";
+  let payload: unknown;
+  try {
+    payload = JSON.parse(body);
+  } catch {
+    return new Response("Bad JSON", { status: 400 });
+  }
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+    return new Response("Bad payload", { status: 400 });
+  }
+  try {
+    const result = await recordChatwootEvent(payload as Payload);
+    return Response.json({ ok: true, result });
+  } catch (error) {
+    logError("Chatwoot webhook failed:", error);
+    return new Response("Error", { status: 500 });
+  }
 }
 
 type Sender = { name?: string | null; email?: string | null; phone_number?: string | null; type?: string };
@@ -72,7 +100,7 @@ export async function recordChatwootEvent(p: Payload): Promise<"recorded" | "ign
   } else if (p.event === "conversation_created") {
     conversationId = p.id;
     sender = p.meta?.sender;
-    message = clip(p.messages?.find((m) => clip(m.content, 1))?.content, 5000);
+    message = clip((Array.isArray(p.messages) ? p.messages : []).find((m) => clip(m?.content, 1))?.content, 5000);
   } else {
     return "ignored";
   }
