@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { getDatabase } from "@/lib/db/client";
 import { clients, enquiries, expenses, payments, portalMessages, projectFiles, projectStages, projectTasks, projectUpdates, projects } from "@/lib/db/schema";
 
@@ -17,6 +18,7 @@ export function monthBounds(month?: string) {
 }
 
 export async function getOverview(month?: string) {
+  await requireAdmin();
   const db = getDatabase();
   const { start, end, startDay, endDay, key } = monthBounds(month);
 
@@ -91,6 +93,7 @@ export async function getOverview(month?: string) {
 }
 
 export async function listClients() {
+  await requireAdmin();
   const db = getDatabase();
   return db
     .select({
@@ -109,6 +112,7 @@ export async function listClients() {
 }
 
 export async function getProject(id: string) {
+  await requireAdmin();
   const db = getDatabase();
   const [project] = await db
     .select({ project: projects, client: clients })
@@ -130,6 +134,7 @@ export async function getProject(id: string) {
 }
 
 export async function listExpenses(month?: string) {
+  await requireAdmin();
   const db = getDatabase();
   const { startDay, endDay } = monthBounds(month);
   return db
@@ -149,6 +154,7 @@ export async function listExpenses(month?: string) {
 }
 
 export async function listProjectOptions() {
+  await requireAdmin();
   const db = getDatabase();
   return db.select({ id: projects.id, name: projects.name }).from(projects).orderBy(asc(projects.name));
 }
@@ -185,6 +191,7 @@ export async function getTrackingView(token: string) {
 }
 
 export async function listEnquiries() {
+  await requireAdmin();
   const db = getDatabase();
   return db
     .select({
@@ -208,6 +215,7 @@ export async function listEnquiries() {
 
 /** The editable pipeline, in order, with how many projects sit in each stage. */
 export async function listStages() {
+  await requireAdmin();
   const db = getDatabase();
   return db
     .select({
@@ -223,6 +231,7 @@ export async function listStages() {
 }
 
 export async function getClient(id: string) {
+  await requireAdmin();
   const db = getDatabase();
   const [client] = await db.select().from(clients).where(eq(clients.id, id)).limit(1);
   if (!client) return null;
