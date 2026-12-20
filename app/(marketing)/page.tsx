@@ -84,32 +84,32 @@ const SERVICES: ServiceCardItem[] = [
 
 const WORK_ITEMS = [
   {
-    author: "SABHYA",
     title: "sabhya.me",
+    image: "/screenshots/sabhya.me.png",
     summary:
-        "A personal portfolio and digital home built to showcase experiments, shipped apps, and ongoing work. Designed with a clean, fast layout that keeps the focus straight on the projects.",
+        "A personal portfolio designed like an interactive circuit board you can drive around. Park next to a component to explore hardware, keyboard, and software projects.",
     href: "https://sabhya.me",
   },
   {
-    author: "SABHYA",
     title: "PancakeSlicer",
+    image: "/screenshots/pancakeSlicer.png",
     summary:
-        "A self-hosted, non-planar 3D printing slicer with a web UI, built on the OrcaSlicer engine. Sabhya is a major contributor to the open-source project, and this is a live instance you can try in the browser.",
+        "A live browser-based 3D slicing web app with printer presets, quality controls, and curved-top slicing methods. Drop in a model and prepare it right in the browser.",
     href: "https://free-pancake.apps.sabhya.me",
   },
   {
-    author: "MADHAV",
     title: "Post Bounce",
+    image: "/screenshots/post-bounce.png",
     summary:
         "First-prize winning browser game from Hack Club Haven Muzaffarpur, co-built in a fast-paced game jam. Focused on tight physics, crisp controls, and quick replayability.",
     href: "https://mithilagames.com/?item=game-post-bounce",
   },
   {
-    author: "MADHAV",
     title: "ULTRON",
+    image: "/screenshots/ultron.png",
     summary:
         "An interactive cognitive-thinking and argumentation quiz app powered by HTML, CSS, Vanilla JavaScript, and the Gemini API. Built to challenge reasoning with instant, dynamic feedback.",
-    href: "https://github.com/vsmadhav-dev/ULTRON",
+    href: "https://vsmadhav-dev.github.io/ultron/",
   },
 ];
 
@@ -278,37 +278,46 @@ export default function HomePage() {
           {/* Our Work */}
           <section id="work" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
             <div className="mb-8">
-            <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-              03 / Our Work
-            </span>
-              <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface mt-1">
-                Our Work, the projects made by our team members.
+              <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface">
+                Our Work
               </h2>
+              <p className="font-body text-[16px] leading-6 text-on-surface-variant mt-1">
+                Project by Our Team
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {WORK_ITEMS.map((item) => (
-                  <article key={item.title} className="paper-card-hover bg-surface-container-low rounded-lg p-6 flex flex-col justify-between gap-4 border border-outline-variant">
-                    <div className="flex flex-col gap-2">
-                  <span className="font-label text-[11px] leading-4 tracking-[0.08em] uppercase text-on-surface-variant">
-                    BY {item.author}
-                  </span>
-                      <h3 className="font-title text-[18px] leading-6 font-semibold text-on-surface">
-                        {item.title}
-                      </h3>
-                      <p className="font-body text-[14px] leading-6 text-on-surface-variant">
-                        {item.summary}
-                      </p>
+                  <article
+                      key={item.title}
+                      className="paper-card-hover rounded-lg overflow-hidden flex flex-col border border-outline-variant"
+                  >
+                    <div className="w-full aspect-video overflow-hidden border-b border-outline-variant bg-surface-container-low">
+                      <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                      />
                     </div>
-                    <a
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex w-fit items-center gap-1.5 font-body text-[14px] leading-5 font-medium text-on-surface hover:underline"
-                    >
-                      <span>Go to project</span>
-                      <ArrowForwardIcon className="w-4 h-4" />
-                    </a>
+                    <div className="p-6 flex flex-col flex-1 justify-between gap-4">
+                      <div className="flex flex-col gap-2">
+                        <h3 className="font-title text-[18px] leading-6 font-semibold text-on-surface">
+                          {item.title}
+                        </h3>
+                        <p className="font-body text-[14px] leading-6 text-on-surface-variant">
+                          {item.summary}
+                        </p>
+                      </div>
+                      <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex w-fit items-center gap-1.5 font-body text-[14px] leading-5 font-medium text-on-surface hover:underline"
+                      >
+                        <span>Go to project</span>
+                        <ArrowForwardIcon className="w-4 h-4" />
+                      </a>
+                    </div>
                   </article>
               ))}
             </div>
@@ -369,10 +378,7 @@ export default function HomePage() {
                   Reach out at nexorawebtechsupport@gmail.com or open the chat helper to share what you have in mind.
                 </p>
               </div>
-              <ChatCta className="inline-flex w-fit shrink-0 items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
-                <span>Start a conversation</span>
-                <NorthEastIcon className="w-4 h-4" />
-              </ChatCta>
+              <ChatCta />
             </div>
           </section>
         </main>
