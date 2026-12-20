@@ -5,11 +5,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { adminActor, requireAdmin } from "@/lib/auth/require-admin";
 import { getDatabase } from "@/lib/db/client";
 import { auditEvents, clients, enquiries, expenses, payments, portalMessages, projectFiles, projectStages, projectTasks, projectUpdates, projects } from "@/lib/db/schema";
 import { clerkConfigured } from "@/lib/auth/portal";
 import { createPortalUser, deletePortalUser } from "@/lib/integrations/clerk";
+import { pgCode } from "@/lib/log";
 
 // Every action re-checks access: a protected page doesn't protect the
 // actions it renders (see docs/architecture.md, Security rules).
@@ -27,8 +28,24 @@ function fields(form: FormData) {
   return Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
 }
 
+async function explainConstraintErrors<T>(run: () => Promise<T>, messages: { "23503"?: string; "23505"?: string }): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    const code = pgCode(error);
+    const message = code === "23503" || code === "23505" ? messages[code] : undefined;
+    if (message) throw new Error(message);
+    throw error;
+  }
+}
+
+async function projectExists(projectId: string) {
+  const [row] = await getDatabase().select({ id: projects.id }).from(projects).where(eq(projects.id, projectId));
+  return Boolean(row);
+}
+
 async function audit(action: string, subjectType: string, subjectId: string, details?: string) {
-  await getDatabase().insert(auditEvents).values({ action, subjectType, subjectId, details: details ?? null });
+  await getDatabase().insert(auditEvents).values({ actorId: await adminActor(), action, subjectType, subjectId, details: details ?? null });
 }
 
 export async function createProject(form: FormData) {
@@ -83,13 +100,28 @@ export async function deleteProject(form: FormData) {
   if (!project) throw new Error("Project not found");
   // Typing the name guards against deleting the wrong project by a stray click.
   if (input.confirm !== project.name.trim()) throw new Error("Type the project's exact name to delete it.");
-  await db.transaction(async (tx) => {
-    // Payments block the delete (onDelete: restrict), so they go first. Updates, tasks,
+  const summary = await db.transaction(async (tx) => {
+    const rows = await tx
+      .select({ status: payments.status, amount: payments.amount, currency: payments.currency })
+      .from(payments)
+      .where(eq(payments.projectId, input.projectId))
+      .for("update");
+    if (rows.some((p) => p.status === "paid")) {
+      throw new Error("This project has paid payments, so deleting it would remove revenue. Mark it completed or cancelled instead.");
+    }
+    // Payments block the delete (onDelete: restrict), so the unpaid ones go first. Updates, tasks,
     // files and portal messages cascade; linked expenses stay, unlinked (set null).
     await tx.delete(payments).where(eq(payments.projectId, input.projectId));
     await tx.delete(projects).where(eq(projects.id, input.projectId));
+    const totals = new Map<string, { count: number; cents: number }>();
+    for (const p of rows) {
+      const key = `${p.status} ${p.currency}`;
+      const t = totals.get(key) ?? { count: 0, cents: 0 };
+      totals.set(key, { count: t.count + 1, cents: t.cents + Math.round(Number(p.amount) * 100) });
+    }
+    return [...totals].map(([key, t]) => `${key} ${(t.cents / 100).toFixed(2)} (${t.count})`).join(", ");
   });
-  await audit("project.deleted", "project", input.projectId, project.name);
+  await audit("project.deleted", "project", input.projectId, `${project.name}; payments deleted: ${summary || "none"}`);
   revalidatePath("/admin", "layout");
   redirect("/admin");
 }
@@ -155,7 +187,8 @@ export async function recordPayment(form: FormData) {
     })
     .parse(fields(form));
   const paidAt = input.status === "paid" ? (input.paidAt ? new Date(`${input.paidAt}T12:00:00Z`) : new Date()) : null;
-  const [row] = await getDatabase()
+  if (!(await projectExists(input.projectId))) throw new Error("Project not found");
+  const [row] = await explainConstraintErrors(() => getDatabase()
     .insert(payments)
     .values({
       projectId: input.projectId,
@@ -167,7 +200,10 @@ export async function recordPayment(form: FormData) {
       status: input.status,
       paidAt,
     })
-    .returning({ id: payments.id });
+    .returning({ id: payments.id }), {
+    "23503": "Project not found",
+    "23505": "A payment with this provider and reference is already recorded.",
+  });
   await audit("payment.recorded", "payment", row.id, `${input.currency} ${input.amount}`);
   revalidatePath(`/admin/projects/${input.projectId}`);
   revalidatePath("/admin");
@@ -185,7 +221,8 @@ export async function addExpense(form: FormData) {
       incurredOn: day,
     })
     .parse(fields(form));
-  const [row] = await getDatabase()
+  if (input.projectId && !(await projectExists(input.projectId))) throw new Error("Project not found");
+  const [row] = await explainConstraintErrors(() => getDatabase()
     .insert(expenses)
     .values({
       description: input.description,
@@ -195,7 +232,7 @@ export async function addExpense(form: FormData) {
       projectId: input.projectId ?? null,
       ...(input.incurredOn ? { incurredOn: input.incurredOn } : {}),
     })
-    .returning({ id: expenses.id });
+    .returning({ id: expenses.id }), { "23503": "Project not found" });
   await audit("expense.added", "expense", row.id, `${input.currency} ${input.amount}`);
   revalidatePath("/admin/expenses");
   revalidatePath("/admin");
@@ -226,12 +263,12 @@ export async function deleteEnquiry(form: FormData) {
   await requireAdmin();
   const input = z.object({ enquiryId: id }).parse(fields(form));
   const db = getDatabase();
-  const [row] = await db.select({ name: enquiries.name, email: enquiries.email }).from(enquiries).where(eq(enquiries.id, input.enquiryId));
+  const [row] = await db.select({ id: enquiries.id }).from(enquiries).where(eq(enquiries.id, input.enquiryId));
   if (!row) return;
   // Notes go with it (cascade); a project made from it keeps existing and
   // just loses the link (set null).
   await db.delete(enquiries).where(eq(enquiries.id, input.enquiryId));
-  await audit("enquiry.deleted", "enquiry", input.enquiryId, `${row.name} <${row.email}>`);
+  await audit("enquiry.deleted", "enquiry", input.enquiryId);
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
 }
@@ -306,11 +343,16 @@ export async function addTask(form: FormData) {
   await requireAdmin();
   const input = z.object({ projectId: id, stageId: id, label: text(200).min(1, "Describe the task") }).parse(fields(form));
   const db = getDatabase();
+  if (!(await projectExists(input.projectId))) throw new Error("Project not found");
+  const [stage] = await db.select({ id: projectStages.id }).from(projectStages).where(eq(projectStages.id, input.stageId));
+  if (!stage) throw new Error("Stage not found");
   const [{ next }] = await db
     .select({ next: sql<number>`coalesce(max(${projectTasks.position}), 0) + 1` })
     .from(projectTasks)
     .where(and(eq(projectTasks.projectId, input.projectId), eq(projectTasks.stageId, input.stageId)));
-  await db.insert(projectTasks).values({ projectId: input.projectId, stageId: input.stageId, label: input.label, position: next });
+  await explainConstraintErrors(() => db.insert(projectTasks).values({ projectId: input.projectId, stageId: input.stageId, label: input.label, position: next }), {
+    "23503": "That project or stage no longer exists.",
+  });
   revalidatePath(`/admin/projects/${input.projectId}`);
 }
 
@@ -374,7 +416,7 @@ export async function grantPortalAccess(form: FormData) {
   const [taken] = await db.select({ id: clients.id }).from(clients).where(eq(clients.clerkUserId, clerkUserId));
   if (taken) throw new Error("That Clerk user is already linked to another client.");
   await db.update(clients).set({ clerkUserId, email: client.email ?? input.email }).where(eq(clients.id, client.id));
-  await audit("portal.granted", "client", client.id, input.email);
+  await audit("portal.granted", "client", client.id, clerkUserId);
   revalidatePath(`/admin/clients/${client.id}`);
   revalidatePath("/admin/clients");
 }

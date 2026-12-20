@@ -4,12 +4,21 @@ import { clerkClient } from "@clerk/nextjs/server";
 
 /**
  * Creates the client's Clerk user (no password: they sign in with an email
- * code) or reuses one that already exists for that email.
+ * code) or reuses one that already exists for that email, only if that
+ * account has verified the address.
  */
 export async function createPortalUser(input: { email: string; name: string; clientId: string }) {
   const clerk = await clerkClient();
-  const existing = await clerk.users.getUserList({ emailAddress: [input.email], limit: 1 });
-  if (existing.data[0]) return existing.data[0].id;
+  const existing = await clerk.users.getUserList({ emailAddress: [input.email], limit: 10 });
+  const email = input.email.trim().toLowerCase();
+  const matches = existing.data.flatMap((user) =>
+    user.emailAddresses.filter((address) => address.emailAddress.toLowerCase() === email).map((address) => ({ user, address })),
+  );
+  const verified = matches.find((m) => m.address.verification?.status === "verified");
+  if (verified) return verified.user.id;
+  if (matches.length) {
+    throw new Error("A Clerk account already uses this email but hasn't verified it, so it can't be linked. Have them verify it, or delete that account in Clerk, then try again.");
+  }
   const [firstName, ...rest] = input.name.trim().split(/\s+/);
   const user = await clerk.users.createUser({
     emailAddress: [input.email],

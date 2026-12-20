@@ -1,5 +1,7 @@
 import "server-only";
 
+import { isIP, isIPv4, isIPv6 } from "node:net";
+
 import { z } from "zod";
 
 import { getDatabase } from "@/lib/db/client";
@@ -23,21 +25,69 @@ export const quoteSchema = z.object({
 });
 export type QuoteFields = keyof z.input<typeof quoteSchema>;
 
-// Per-IP limit: 5 requests per 10 minutes. In memory, so it resets on restart
-// and isn't shared between replicas; enough to stop a bot loop.
+// In memory, so they reset on restart and aren't shared between replicas;
+// enough to stop a bot loop.
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const recent = new Map<string, number[]>();
 
-export function rateLimited(ip: string, now = Date.now()): boolean {
-  const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  const limited = hits.length >= MAX_PER_WINDOW;
-  if (!limited) hits.push(now);
-  recent.set(ip, hits);
-  if (recent.size > 10_000) {
-    for (const [key, times] of recent) if (times.every((t) => now - t >= WINDOW_MS)) recent.delete(key);
+function limiter(max: number) {
+  const recent = new Map<string, number[]>();
+  return (key: string, now = Date.now()): boolean => {
+    const hits = (recent.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+    const limited = hits.length >= max;
+    if (!limited) hits.push(now);
+    recent.set(key, hits);
+    if (recent.size > 10_000) {
+      for (const [k, times] of recent) if (times.every((t) => now - t >= WINDOW_MS)) recent.delete(k);
+    }
+    return limited;
+  };
+}
+
+const ipLimited = limiter(5);
+const emailLimited = limiter(3);
+const globalLimited = limiter(60);
+
+function privateAddress(ip: string): boolean {
+  const v4 = ip.startsWith("::ffff:") ? ip.slice(7) : ip;
+  if (isIPv4(v4)) {
+    const [a, b] = v4.split(".").map(Number);
+    return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224;
   }
-  return limited;
+  if (!isIPv6(ip)) return true;
+  const lower = ip.toLowerCase();
+  return lower === "::" || lower === "::1" || /^f[cd]/.test(lower) || /^fe[89ab]/.test(lower) || lower.startsWith("ff");
+}
+
+function stripPort(value: string): string {
+  const bracketed = value.match(/^\[([^\]]+)\](?::\d+)?$/);
+  if (bracketed) return bracketed[1];
+  return /^\d+\.\d+\.\d+\.\d+:\d+$/.test(value) ? value.slice(0, value.lastIndexOf(":")) : value;
+}
+
+export function clientIp(headers: Headers): string | null {
+  const hops = (headers.get("x-forwarded-for") ?? "").split(",").map((h) => stripPort(h.trim())).filter(Boolean);
+  if (!hops.length) hops.push(stripPort((headers.get("x-real-ip") ?? "").trim()));
+  for (let i = hops.length - 1; i >= 0; i--) {
+    if (!isIP(hops[i])) return null;
+    if (!privateAddress(hops[i])) return hops[i];
+  }
+  return null;
+}
+
+export function normalizeEmail(email: string): string {
+  const [local = "", domain = ""] = email.trim().toLowerCase().split(/@(?=[^@]*$)/);
+  let name = local.split("+", 1)[0];
+  if (domain === "gmail.com" || domain === "googlemail.com") name = name.replaceAll(".", "");
+  return `${name}@${domain === "googlemail.com" ? "gmail.com" : domain}`;
+}
+
+export function ipRateLimited(headers: Headers, now = Date.now()): boolean {
+  const ip = clientIp(headers);
+  return ip !== null && ipLimited(ip, now);
+}
+
+export function submissionRateLimited(email: string, now = Date.now()): boolean {
+  return emailLimited(normalizeEmail(email), now) || globalLimited("all", now);
 }
 
 /** Saves a validated quote request as an enquiry and alerts the team. */
