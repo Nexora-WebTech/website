@@ -20,6 +20,11 @@ interface PackageItem {
     mutedTextClass: string;
 }
 
+interface AdditionalServiceItem {
+    service: string;
+    pricing: string;
+}
+
 interface FaqItem {
     question: string;
     answer: string;
@@ -58,6 +63,17 @@ const PACKAGES: PackageItem[] = [
         surfaceClass: "bg-sage-green text-on-sage-green",
         mutedTextClass: "text-on-sage-green/80",
     },
+];
+
+const ADDITIONAL_SERVICES: AdditionalServiceItem[] = [
+    { service: "Domain registration", pricing: "Based on domain cost" },
+    { service: "Service hosting", pricing: "Based on hosting plan" },
+    { service: "Website maintenance", pricing: "From $10/month" },
+    { service: "Extra website pages", pricing: "From $5/page" },
+    { service: "Additional revisions", pricing: "From $5" },
+    { service: "Custom integrations", pricing: "Custom quotation" },
+    { service: "Additional features", pricing: "Custom quotation" },
+    { service: "Technical support", pricing: "From $10/month" },
 ];
 
 const FAQS: FaqItem[] = [
@@ -139,6 +155,66 @@ export default function PricingPage() {
                                 </div>
                             </article>
                         ))}
+                    </div>
+
+                    <div className="mt-14 pt-10 border-t border-outline-variant">
+                        <div className="mb-6">
+                            <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+                                ADD-ONS
+                            </span>
+                            <h2 className="font-headline text-[28px] leading-[34px] font-medium text-on-surface mt-1">
+                                Additional Services
+                            </h2>
+                        </div>
+
+                        <div className="paper-card rounded-lg border border-outline-variant overflow-hidden">
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left border-collapse">
+                                    <thead>
+                                    <tr className="border-b border-outline-variant bg-surface-container-low">
+                                        <th
+                                            scope="col"
+                                            className="px-6 py-4 font-title text-[14px] leading-5 font-semibold text-on-surface"
+                                        >
+                                            Service
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="px-6 py-4 font-title text-[14px] leading-5 font-semibold text-on-surface"
+                                        >
+                                            Pricing
+                                        </th>
+                                    </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-outline-variant">
+                                    {ADDITIONAL_SERVICES.map((item) => (
+                                        <tr
+                                            key={item.service}
+                                            className="hover:bg-surface-container-low/60 transition-colors"
+                                        >
+                                            <td className="px-6 py-4 font-body text-[14px] leading-6 text-on-surface">
+                                                {item.service}
+                                            </td>
+                                            <td className="px-6 py-4 font-body text-[14px] leading-6 text-on-surface-variant">
+                                                {item.pricing}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <p className="mt-4 font-body text-[14px] leading-6 text-on-surface-variant">
+                            For these services, please contact us directly at our email{" "}
+                            <a
+                                href="mailto:webtech.nexora@gmail.com"
+                                className="text-on-surface font-medium underline underline-offset-4 hover:opacity-80"
+                            >
+                                webtech.nexora@gmail.com
+                            </a>{" "}
+                            and include the address you used to request a quotation.
+                        </p>
                     </div>
 
                     <div className="mt-14 pt-10 border-t border-outline-variant">
