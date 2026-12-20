@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChatCta } from "./_components/ChatCta";
@@ -282,7 +283,7 @@ export default function HomePage() {
                 Our Work
               </h2>
               <p className="font-body text-[16px] leading-6 text-on-surface-variant mt-1">
-                Project by Our Team
+                Projects by our team
               </p>
             </div>
 
@@ -292,11 +293,13 @@ export default function HomePage() {
                       key={item.title}
                       className="paper-card-hover rounded-lg overflow-hidden flex flex-col border border-outline-variant"
                   >
-                    <div className="w-full aspect-video overflow-hidden border-b border-outline-variant bg-surface-container-low">
-                      <img
+                    <div className="relative w-full aspect-video overflow-hidden border-b border-outline-variant bg-surface-container-low">
+                      <Image
                           src={item.image}
                           alt={item.title}
-                          className="w-full h-full object-cover"
+                          fill
+                          sizes="(min-width: 768px) 600px, 100vw"
+                          className="object-cover"
                       />
                     </div>
                     <div className="p-6 flex flex-col flex-1 justify-between gap-4">
