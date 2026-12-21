@@ -18,7 +18,6 @@ const NAV_ITEMS = [
 ] as const;
 
 const OBSERVED_SECTION_IDS = [
-  "home",
   "intro",
   "services",
   "work",
@@ -62,7 +61,7 @@ export function SiteHeader() {
               bestHeight = height;
             }
           }
-          if (bestId) setActiveSection(bestId);
+          setActiveSection(bestId ?? "home");
         },
         { rootMargin: "-25% 0px -55% 0px", threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] }
     );
