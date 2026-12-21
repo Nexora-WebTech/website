@@ -164,7 +164,9 @@ export function SiteHeader() {
                       ? false
                       : isPricingPage
                           ? item.id === "pricing"
-                          : activeSection === item.id;
+                          : isTeamPage
+                              ? item.id === "team"
+                              : isHomePage && activeSection === item.id;
                   return (
                       <Link
                           key={item.id}

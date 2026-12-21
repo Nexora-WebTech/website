@@ -53,11 +53,11 @@ const TEAM_MEMBERS: TeamMember[] = [
     badgeClass: "bg-surface-container-low text-on-surface",
   },
   {
-    name: "Nguyen, ngo",
+    name: "Nguyen Ngo",
     initials: "NN",
     role: "Customer Support Manager",
     location: "California, USA",
-    bio: "An 8th-grade student at Edward Harris Jr. Middle School who balances Hack Club projects with competitive swimming and running. Since picking up Python in 2025—alongside HTML, JavaScript, LO--, and CSS—he brings clear, attentive communication to client support.",
+    bio: "A student who balances Hack Club projects with competitive swimming and running. Since picking up Python in 2025—alongside HTML, JavaScript, LO--, and CSS—he brings clear, attentive communication to client support.",
     highlights: ["Customer Support", "Client Communication", "HTML & CSS", "JavaScript"],
     accentClass: "bg-soft-peach text-on-soft-peach",
     badgeClass: "bg-surface-container-low text-on-surface",
