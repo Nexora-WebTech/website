@@ -110,7 +110,7 @@ const WORK_ITEMS = [
     image: "/screenshots/ultron.png",
     summary:
         "An interactive cognitive-thinking and argumentation quiz app powered by HTML, CSS, Vanilla JavaScript, and the Gemini API. Built to challenge reasoning with instant, dynamic feedback.",
-    href: "https://vsmadhav-dev.github.io/ultron/",
+    href: "https://vsmadhav-dev.github.io/ULTRON",
   },
 ];
 
