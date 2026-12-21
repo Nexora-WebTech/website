@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CloseIcon, MenuIcon, NorthEastIcon } from "./Icons";
 
-const PORTAL_URL = "https://nexora.sabhya.vip/portal";
+const PORTAL_URL = "/portal";
 
 const NAV_ITEMS = [
   { label: "Home", href: "/#home", id: "home" },

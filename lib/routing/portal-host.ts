@@ -38,6 +38,7 @@ export function hostRedirect(method: string, host: string | null, pathname: stri
   if (!portal || !host) return null;
   const onPortalHost = host.toLowerCase() === portal.host.toLowerCase();
   if (SHARED_PATH.test(pathname)) return null;
+  if (onPortalHost && siteOrigin()?.host.toLowerCase() === portal.host.toLowerCase()) return null;
 
   let target: URL | null = null;
   if (!onPortalHost && PORTAL_PATH.test(safeDecode(pathname))) {

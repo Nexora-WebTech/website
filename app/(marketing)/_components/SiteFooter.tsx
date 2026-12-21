@@ -63,7 +63,7 @@ export function SiteFooter() {
                   How We Work
                 </Link>
                 <a
-                    href="https://nexora.sabhya.vip/portal"
+                    href="/portal"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-body text-[14px] leading-5 text-on-surface hover:underline"
