@@ -208,10 +208,10 @@ export default function PricingPage() {
                         <p className="mt-4 font-body text-[14px] leading-6 text-on-surface-variant">
                             For these services, please contact us directly at our email{" "}
                             <a
-                                href="mailto:webtech.nexora@gmail.com"
+                                href="mailto:nexorawebtechsupport@gmail.com"
                                 className="text-on-surface font-medium underline underline-offset-4 hover:opacity-80"
                             >
-                                webtech.nexora@gmail.com
+                                nexorawebtechsupport@gmail.com
                             </a>{" "}
                             and include the address you used to request a quotation.
                         </p>

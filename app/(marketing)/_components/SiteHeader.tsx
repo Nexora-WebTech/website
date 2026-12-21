@@ -13,12 +13,11 @@ const NAV_ITEMS = [
   { label: "Services", href: "/#services", id: "services" },
   { label: "Pricing", href: "/pricing", id: "pricing" },
   { label: "Our Work", href: "/#work", id: "work" },
-  { label: "About", href: "/#about", id: "about" },
+  { label: "Our Team", href: "/team", id: "team" },
   { label: "Contact", href: "/#contact", id: "contact" },
 ] as const;
 
 const OBSERVED_SECTION_IDS = [
-  "home",
   "intro",
   "services",
   "work",
@@ -29,13 +28,15 @@ const OBSERVED_SECTION_IDS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const isHomePage = pathname === "/";
   const isPricingPage = pathname === "/pricing";
+  const isTeamPage = pathname === "/team";
   const isRegisterPage = pathname === "/register";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
 
   useEffect(() => {
-    if (isPricingPage || isRegisterPage) return;
+    if (!isHomePage) return;
 
     const sections = OBSERVED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
         (el): el is HTMLElement => el !== null
@@ -60,14 +61,14 @@ export function SiteHeader() {
               bestHeight = height;
             }
           }
-          if (bestId) setActiveSection(bestId);
+          setActiveSection(bestId ?? "home");
         },
         { rootMargin: "-25% 0px -55% 0px", threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] }
     );
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [isPricingPage, isRegisterPage]);
+  }, [isHomePage]);
 
   return (
       <header
@@ -87,19 +88,21 @@ export function SiteHeader() {
           </span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6">
             {NAV_ITEMS.map((item) => {
               const isActive = isRegisterPage
                   ? false
                   : isPricingPage
                       ? item.id === "pricing"
-                      : activeSection === item.id;
+                      : isTeamPage
+                          ? item.id === "team"
+                          : isHomePage && activeSection === item.id;
               return (
                   <Link
                       key={item.id}
                       href={item.href}
                       data-active={isActive ? "true" : "false"}
-                      className={`nav-link font-body text-[14px] leading-5 py-1 transition-colors duration-200 ${
+                      className={`nav-link whitespace-nowrap font-body text-[14px] leading-5 py-1 transition-colors duration-200 ${
                           isActive
                               ? "text-on-surface font-medium"
                               : "text-on-surface-variant hover:text-on-surface"
@@ -118,10 +121,10 @@ export function SiteHeader() {
                 href={PORTAL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container font-body text-[14px] leading-5 font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 font-body text-[14px] leading-5 font-medium text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink rounded-sm"
             >
               <span>Client Portal</span>
-              <NorthEastIcon className="w-4 h-4" />
+              <NorthEastIcon className="w-3.5 h-3.5" />
             </a>
 
             <Link
@@ -160,7 +163,9 @@ export function SiteHeader() {
                       ? false
                       : isPricingPage
                           ? item.id === "pricing"
-                          : activeSection === item.id;
+                          : isTeamPage
+                              ? item.id === "team"
+                              : isHomePage && activeSection === item.id;
                   return (
                       <Link
                           key={item.id}
