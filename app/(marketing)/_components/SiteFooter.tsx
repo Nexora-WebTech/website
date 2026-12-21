@@ -50,6 +50,9 @@ export function SiteFooter() {
               <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
                 Company
               </span>
+                <Link href="/team" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+                  Our Team
+                </Link>
                 <Link href="/register" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                   Start an Enquiry
                 </Link>
