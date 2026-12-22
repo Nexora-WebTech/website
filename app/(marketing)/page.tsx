@@ -1,19 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChatCta } from "./_components/ChatCta";
 import { HeroArtwork } from "./_components/HeroArtwork";
 import {
   ArrowForwardIcon,
   DrawIcon,
-  ForumIcon,
-  JoinInnerIcon,
   NorthEastIcon,
   ShoppingBagIcon,
   SouthIcon,
-  SpeedIcon,
   TerminalIcon,
-  TuneIcon,
   WebIcon,
 } from "./_components/Icons";
 import { ProcessTimeline } from "./_components/ProcessTimeline";
@@ -83,61 +77,24 @@ const SERVICES: ServiceCardItem[] = [
   },
 ];
 
-const WORK_ITEMS = [
+const REASONS = [
   {
-    title: "sabhya.me",
-    image: "/screenshots/sabhya.me.png",
-    summary:
-        "A personal portfolio designed like an interactive circuit board you can drive around. Park next to a component to explore hardware, keyboard, and software projects.",
-    href: "https://sabhya.me",
-  },
-  {
-    title: "PancakeSlicer",
-    image: "/screenshots/pancakeSlicer.png",
-    summary:
-        "A live browser-based 3D slicing web app with printer presets, quality controls, and curved-top slicing methods. Drop in a model and prepare it right in the browser.",
-    href: "https://free-pancake.apps.sabhya.me",
-  },
-  {
-    title: "Post Bounce",
-    image: "/screenshots/post-bounce.png",
-    summary:
-        "First-prize winning browser game from Hack Club Haven Muzaffarpur, co-built in a fast-paced game jam. Focused on tight physics, crisp controls, and quick replayability.",
-    href: "https://mithilagames.com/?item=game-post-bounce",
-  },
-  {
-    title: "ULTRON",
-    image: "/screenshots/ultron.png",
-    summary:
-        "An interactive cognitive-thinking and argumentation quiz app powered by HTML, CSS, Vanilla JavaScript, and the Gemini API. Built to challenge reasoning with instant, dynamic feedback.",
-    href: "https://vsmadhav-dev.github.io/ULTRON",
-  },
-];
-
-const PILLARS = [
-  {
-    title: "Clear Communication",
+    eyebrow: "01 / Human-Made",
+    title: "Built by people, not AI",
     description:
-        "We keep updates direct and easy to follow so you always know what is happening next.",
-    icon: <ForumIcon className="w-5 h-5 text-on-surface" />,
+        "Every layout, color choice, and detail is designed and coded by real people on our team. Because we don't rely on AI generators, your website won't look like the same generic template that hundreds of other businesses use—it will actually feel like your brand.",
   },
   {
-    title: "Tailored Solutions",
+    eyebrow: "02 / Custom Fit",
+    title: "Made for your goals",
     description:
-        "Every build is shaped around your actual goals and users rather than forcing a rigid template.",
-    icon: <TuneIcon className="w-5 h-5 text-on-surface" />,
+        "Instead of squeezing your ideas into a rigid drag-and-drop builder, we start by understanding what your customers need. We write clean, fast code shaped around your business so the site loads quickly, works smoothly on every screen, and is easy to grow later.",
   },
   {
-    title: "Performance & Quality",
+    eyebrow: "03 / Direct Help",
+    title: "Real people to talk to",
     description:
-        "Clean structure, responsive layouts, and careful checks across screen sizes before launch.",
-    icon: <SpeedIcon className="w-5 h-5 text-on-surface" />,
-  },
-  {
-    title: "Long-Term Partnership",
-    description:
-        "We stay helpful beyond launch day as your site, store, or product grows.",
-    icon: <JoinInnerIcon className="w-5 h-5 text-on-surface" />,
+        "With most website builders, you're left figuring things out alone or talking to automated bots. Here, you work directly with the people building your site—getting clear progress updates, honest advice in plain language, and real support even after launch.",
   },
 ];
 
@@ -162,17 +119,17 @@ export default function HomePage() {
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
-                      href="/#contact"
+                      href="/contact"
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5"
                   >
                     <span>Start a Project</span>
                     <NorthEastIcon className="w-4 h-4" />
                   </Link>
                   <Link
-                      href="/pricing"
+                      href="/work"
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-surface-container-low text-on-surface font-body text-[14px] leading-5 font-medium border border-outline-variant hover:bg-surface-container transition-colors duration-200"
                   >
-                    <span>See Pricing</span>
+                    <span>Explore Our Work</span>
                     <ArrowForwardIcon className="w-4 h-4" />
                   </Link>
                 </div>
@@ -276,51 +233,40 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Our Work */}
-          <section id="work" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
-            <div className="mb-8">
-              <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface">
-                Our Work
+          {/* Why Choose Us */}
+          <section
+              id="why-nexora"
+              className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant"
+          >
+            <div className="flex flex-col gap-2 mb-8 max-w-3xl">
+            <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
+              03 / The Difference
+            </span>
+              <h2 className="font-headline text-[30px] sm:text-[36px] leading-[38px] font-medium text-on-surface">
+                Why Choose Us?
               </h2>
-              <p className="font-body text-[16px] leading-6 text-on-surface-variant mt-1">
-                Projects by our team
+              <p className="font-body text-[16px] leading-7 text-on-surface-variant">
+                A lot of builders today hand out the same AI-generated layouts and call it a day.
+                Our designs are crafted by real people who care about how your website looks, feels,
+                and performs—so your business stands out for the right reasons.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {WORK_ITEMS.map((item) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {REASONS.map((reason) => (
                   <article
-                      key={item.title}
-                      className="paper-card-hover rounded-lg overflow-hidden flex flex-col border border-outline-variant"
+                      key={reason.title}
+                      className="paper-card rounded-xl p-7 flex flex-col gap-3 border border-outline-variant"
                   >
-                    <div className="relative w-full aspect-video overflow-hidden border-b border-outline-variant bg-surface-container-low">
-                      <Image
-                          src={item.image}
-                          alt={item.title}
-                          fill
-                          sizes="(min-width: 768px) 600px, 100vw"
-                          className="object-cover"
-                      />
-                    </div>
-                    <div className="p-6 flex flex-col flex-1 justify-between gap-4">
-                      <div className="flex flex-col gap-2">
-                        <h3 className="font-title text-[18px] leading-6 font-semibold text-on-surface">
-                          {item.title}
-                        </h3>
-                        <p className="font-body text-[14px] leading-6 text-on-surface-variant">
-                          {item.summary}
-                        </p>
-                      </div>
-                      <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex w-fit items-center gap-1.5 font-body text-[14px] leading-5 font-medium text-on-surface hover:underline"
-                      >
-                        <span>Go to project</span>
-                        <ArrowForwardIcon className="w-4 h-4" />
-                      </a>
-                    </div>
+                <span className="font-label text-[11px] leading-4 tracking-[0.08em] uppercase text-on-surface-variant">
+                  {reason.eyebrow}
+                </span>
+                    <h3 className="font-headline text-[22px] leading-[28px] font-medium text-on-surface">
+                      {reason.title}
+                    </h3>
+                    <p className="font-body text-[15px] leading-6 text-on-surface-variant">
+                      {reason.description}
+                    </p>
                   </article>
               ))}
             </div>
@@ -339,52 +285,71 @@ export default function HomePage() {
             <ProcessTimeline />
           </section>
 
-          {/* About */}
-          <section id="about" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
-            <div className="mb-8">
-            <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-              05 / About
-            </span>
-              <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface mt-1">
-                How we approach every build
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {PILLARS.map((pillar) => (
-                  <div key={pillar.title} className="paper-card rounded-lg p-6 flex flex-col gap-3">
-                <span className="w-9 h-9 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center">
-                  {pillar.icon}
+          {/* Page Links */}
+          <section className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Link
+                  href="/work"
+                  className="paper-card-hover rounded-xl p-7 border border-outline-variant flex flex-col justify-between gap-4"
+              >
+                <div className="flex flex-col gap-2">
+                <span className="font-label text-[12px] tracking-[0.06em] uppercase text-on-surface-variant">
+                  Portfolio
                 </span>
-                    <h3 className="font-title text-[17px] leading-6 font-semibold text-on-surface">
-                      {pillar.title}
-                    </h3>
-                    <p className="font-body text-[14px] leading-6 text-on-surface-variant">
-                      {pillar.description}
-                    </p>
-                  </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Contact */}
-          <section id="contact" className="max-w-[1240px] mx-auto px-4 md:px-8 py-14 border-t border-outline-variant">
-            <div className="paper-card rounded-xl p-7 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex flex-col gap-2 max-w-xl">
-              <span className="font-label text-[12px] leading-4 tracking-[0.06em] uppercase text-on-surface-variant">
-                06 / Contact
+                  <h2 className="font-headline text-[24px] leading-[30px] font-medium text-on-surface">
+                    Our Work
+                  </h2>
+                  <p className="font-body text-[14px] leading-6 text-on-surface-variant">
+                    Browse shipped websites, tools, and games built by our team.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 font-body text-[14px] font-medium text-on-surface">
+                <span>View projects</span>
+                <ArrowForwardIcon className="w-4 h-4" />
               </span>
-                <h2 className="font-headline text-[30px] leading-[36px] font-medium text-on-surface">
-                  Ready to talk through your project?
-                </h2>
-                <p className="font-body text-[15px] leading-6 text-on-surface-variant">
-                  Reach out at nexorawebtechsupport@gmail.com or open the chat helper to share what you have in mind.
-                </p>
-              </div>
-              <ChatCta className="inline-flex w-fit shrink-0 items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-body text-[14px] leading-5 font-semibold border border-primary transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
-                <span>Start a conversation</span>
+              </Link>
+
+              <Link
+                  href="/about"
+                  className="paper-card-hover rounded-xl p-7 border border-outline-variant flex flex-col justify-between gap-4"
+              >
+                <div className="flex flex-col gap-2">
+                <span className="font-label text-[12px] tracking-[0.06em] uppercase text-on-surface-variant">
+                  Studio
+                </span>
+                  <h2 className="font-headline text-[24px] leading-[30px] font-medium text-on-surface">
+                    About Us
+                  </h2>
+                  <p className="font-body text-[14px] leading-6 text-on-surface-variant">
+                    Read how we communicate, tailor builds, and partner long-term.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 font-body text-[14px] font-medium text-on-surface">
+                <span>Read about us</span>
+                <ArrowForwardIcon className="w-4 h-4" />
+              </span>
+              </Link>
+
+              <Link
+                  href="/contact"
+                  className="paper-card-hover rounded-xl p-7 border border-outline-variant flex flex-col justify-between gap-4"
+              >
+                <div className="flex flex-col gap-2">
+                <span className="font-label text-[12px] tracking-[0.06em] uppercase text-on-surface-variant">
+                  Get in Touch
+                </span>
+                  <h2 className="font-headline text-[24px] leading-[30px] font-medium text-on-surface">
+                    Contact
+                  </h2>
+                  <p className="font-body text-[14px] leading-6 text-on-surface-variant">
+                    Start a conversation or email our team directly for quotes and support.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 font-body text-[14px] font-medium text-on-surface">
+                <span>Go to contact</span>
                 <NorthEastIcon className="w-4 h-4" />
-              </ChatCta>
+              </span>
+              </Link>
             </div>
           </section>
         </main>
