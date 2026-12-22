@@ -7,31 +7,26 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { CloseIcon, MenuIcon, NorthEastIcon } from "./Icons";
 
 const PORTAL_URL = "/portal";
-
 const NAV_ITEMS = [
-  { label: "Home", href: "/#home", id: "home" },
-  { label: "Services", href: "/#services", id: "services" },
-  { label: "Pricing", href: "/pricing", id: "pricing" },
-  { label: "Our Work", href: "/#work", id: "work" },
-  { label: "Our Team", href: "/team", id: "team" },
-  { label: "Contact", href: "/#contact", id: "contact" },
-] as const;
+  { id: "home", label: "Home", href: "/" },
+  { id: "services", label: "Services", href: "/#services" },
+  { id: "work", label: "Our Work", href: "/work" },
+  { id: "pricing", label: "Pricing", href: "/pricing" },
+  { id: "team", label: "Team", href: "/team" },
+  { id: "about", label: "About Us", href: "/about" },
+  { id: "contact", label: "Contact", href: "/contact" },
+];
 
 const OBSERVED_SECTION_IDS = [
   "intro",
   "services",
-  "work",
+  "why-nexora",
   "process",
-  "about",
-  "contact",
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
-  const isPricingPage = pathname === "/pricing";
-  const isTeamPage = pathname === "/team";
-  const isRegisterPage = pathname === "/register";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
 
@@ -70,6 +65,12 @@ export function SiteHeader() {
     return () => observer.disconnect();
   }, [isHomePage]);
 
+  const getIsActive = (itemId: string, itemHref: string) => {
+    if (itemHref === "/") return isHomePage && activeSection === "home";
+    if (!itemHref.includes("#") && pathname === itemHref) return true;
+    return isHomePage && activeSection === itemId;
+  };
+
   return (
       <header
           id="site-header"
@@ -90,13 +91,7 @@ export function SiteHeader() {
 
           <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6">
             {NAV_ITEMS.map((item) => {
-              const isActive = isRegisterPage
-                  ? false
-                  : isPricingPage
-                      ? item.id === "pricing"
-                      : isTeamPage
-                          ? item.id === "team"
-                          : isHomePage && activeSection === item.id;
+              const isActive = getIsActive(item.id, item.href);
               return (
                   <Link
                       key={item.id}
@@ -159,13 +154,7 @@ export function SiteHeader() {
             >
               <nav aria-label="Mobile navigation" className="flex flex-col gap-4">
                 {NAV_ITEMS.map((item) => {
-                  const isActive = isRegisterPage
-                      ? false
-                      : isPricingPage
-                          ? item.id === "pricing"
-                          : isTeamPage
-                              ? item.id === "team"
-                              : isHomePage && activeSection === item.id;
+                  const isActive = getIsActive(item.id, item.href);
                   return (
                       <Link
                           key={item.id}

@@ -38,10 +38,10 @@ export function SiteFooter() {
                 <Link href="/pricing" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                   Pricing
                 </Link>
-                <Link href="/#work" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+                <Link href="/work" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                   Our Work
                 </Link>
-                <Link href="/#about" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+                <Link href="/about" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                   About
                 </Link>
               </div>
@@ -56,7 +56,7 @@ export function SiteFooter() {
                 <Link href="/register" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                   Start an Enquiry
                 </Link>
-                <Link href="/#contact" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
+                <Link href="/contact" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
                   Contact
                 </Link>
                 <Link href="/#process" className="font-body text-[14px] leading-5 text-on-surface hover:underline">
