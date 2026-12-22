@@ -20,10 +20,8 @@ const NAV_ITEMS = [
 const OBSERVED_SECTION_IDS = [
   "intro",
   "services",
-  "work",
+  "why-nexora",
   "process",
-  "about",
-  "contact",
 ];
 
 export function SiteHeader() {
