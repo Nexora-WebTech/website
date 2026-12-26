@@ -104,7 +104,12 @@ export async function recordChatwootEvent(p: Payload): Promise<"recorded" | "ign
   } else if (p.event === "conversation_created") {
     conversationId = p.id;
     sender = p.meta?.sender;
-    message = clip((Array.isArray(p.messages) ? p.messages : []).find((m) => clip(m?.content, 1))?.content, 5000);
+    message = clip(
+      (Array.isArray(p.messages) ? p.messages : []).find(
+        (m) => (m?.message_type === 0 || m?.message_type === "incoming") && clip(m?.content, 1),
+      )?.content,
+      5000,
+    );
   } else {
     return "ignored";
   }
