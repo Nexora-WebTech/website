@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+import { CHATWOOT_URL } from "@/lib/chatwoot-url";
+
 // Customer-support chat, served by the team's Chatwoot (set up by Nguyen).
 // The website token is public by design: it only identifies the inbox.
-const CHATWOOT_URL = process.env.NEXT_PUBLIC_CHATWOOT_URL ?? "https://nguyen-ngo-sve14a27cxh.tail81d4dd.ts.net:8443";
 const WEBSITE_TOKEN = process.env.NEXT_PUBLIC_CHATWOOT_WEBSITE_TOKEN ?? "goh2vwcsxuaiqFr1ciZw5mYr";
 
 type ColorScheme = "light" | "dark";

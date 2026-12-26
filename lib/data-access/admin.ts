@@ -206,6 +206,7 @@ export async function listEnquiries() {
       timeline: enquiries.timeline,
       message: enquiries.message,
       source: enquiries.source,
+      externalRef: enquiries.externalRef,
       createdAt: enquiries.createdAt,
     })
     .from(enquiries)

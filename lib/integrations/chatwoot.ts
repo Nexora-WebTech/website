@@ -2,8 +2,12 @@ import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { after } from "next/server";
+
+import { chatwootConversationUrl } from "@/lib/chatwoot-url";
 import { getDatabase } from "@/lib/db/client";
 import { enquiries } from "@/lib/db/schema";
+import { notifyTeam } from "@/lib/integrations/notify";
 import { logError } from "@/lib/log";
 
 /** Constant-time check of the webhook secret (URL segment or header). */
@@ -121,5 +125,14 @@ export async function recordChatwootEvent(p: Payload): Promise<"recorded" | "ign
     })
     .onConflictDoNothing({ target: [enquiries.source, enquiries.externalRef] })
     .returning({ id: enquiries.id });
-  return rows.length ? "recorded" : "ignored";
+  if (!rows.length) return "ignored";
+  const name = clip(sender?.name, 160) || "Website visitor";
+  after(() =>
+    notifyTeam(`New Chatwoot conversation from ${name}`, [
+      [clip(sender?.email, 320), clip(sender?.phone_number, 40)].filter(Boolean).join(" · "),
+      message.length > 500 ? `${message.slice(0, 500)}…` : message,
+      `Reply in Chatwoot: ${chatwootConversationUrl(String(conversationId))}`,
+    ].filter(Boolean)),
+  );
+  return "recorded";
 }
