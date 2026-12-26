@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { chatwootConversationUrl } from "@/lib/chatwoot-url";
 import { listEnquiries } from "@/lib/data-access/admin";
 
 import { deleteEnquiry, setEnquiryStatus } from "../actions";
@@ -58,6 +59,11 @@ async function Enquiries() {
                   {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
                 <button className={ghostButtonClass}>Update</button>
+                {e.source === "chatwoot" && e.externalRef && (
+                  <a href={chatwootConversationUrl(e.externalRef)} target="_blank" rel="noreferrer" className={ghostButtonClass}>
+                    Open in Chatwoot
+                  </a>
+                )}
               </form>
               <details className="text-on-surface-variant">
                 <summary className="cursor-pointer select-none">Delete…</summary>
